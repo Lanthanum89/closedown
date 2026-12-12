@@ -6,6 +6,8 @@ const COLS: int = 40
 const ROWS: int = 24
 const CELL := Vector2i(12, 15)
 const SUB := Vector2i(6, 5) # one mosaic block inside a cell
+## The box the player can draw in, in character cells.
+const BOX := Rect2i(2, 8, 36, 13)
 
 # The eight teletext colours, in the usual order.
 const PALETTE: Array[Color] = [
@@ -33,18 +35,24 @@ const FONT: Dictionary = {
 	"'": [12,4,8,0,0,0,0], "/": [0,1,2,4,8,16,0], "£": [6,9,8,28,8,8,31],
 }
 
-enum Tool { PAINT, ERASE, RECOLOUR }
+## Emitted when someone taps the page outside the drawing box.
+signal missed
 
-signal painted
+const ERASER: int = -1
 
-var tool: Tool = Tool.PAINT
 var colour: int = 3
-var drag_enabled: bool = true
+## While on air the grid is hidden and nothing can be changed.
+var on_air: bool = false:
+	set(value):
+		on_air = value
+		_last = Vector2.INF
+		queue_redraw()
 
 var _chars: Array[String] = []
 var _colours: PackedInt32Array = []
 var _mosaic: PackedInt32Array = [] # one colour per sub-block, -1 is empty
 var _last: Vector2 = Vector2.INF
+var _history: Array[PackedInt32Array] = [] # the drawing before each stroke
 
 
 func _init() -> void:
@@ -60,12 +68,12 @@ func reset() -> void:
 	_colours.fill(7)
 	_mosaic.resize(COLS * 2 * ROWS * 3)
 	_mosaic.fill(-1)
+	_history.clear()
 	write(0, 0, "P388  NORTHLIGHT TEXT   SAT 12 DEC 23:58", 7)
-	write(2, 2, "LOST AND FOUND", 3)
-	write(2, 4, "LOST: SMALL BROWN DOG, ANSWERS TO", 7)
-	write(2, 5, "PICKLE. LAST SEEN BY THE BUS DEPOT.", 7)
-	write(2, 6, "RING 41 7706 AFTER SIX.", 6)
-	write(2, 8, "DRAW PICKLE IN THE SPACE BELOW:", 2)
+	write(2, 2, "LOST: SMALL BROWN DOG, ANSWERS TO", 7)
+	write(2, 3, "PICKLE. LAST SEEN BY THE BUS DEPOT.", 7)
+	write(2, 4, "RING 41 7706 AFTER SIX.", 6)
+	write(2, 6, "DRAW PICKLE IN THE BOX:", 2)
 	write(2, 22, "NEXT: RECIPES 389    NOTICES 390", 6)
 	queue_redraw()
 
@@ -77,53 +85,58 @@ func write(column: int, row: int, text: String, colour_index: int) -> void:
 		_colours[index] = colour_index
 
 
+func box_rect() -> Rect2:
+	return Rect2(BOX.position * CELL, BOX.size * CELL)
+
+
 func mosaic_at(point: Vector2) -> int:
 	var sub: Vector2i = Vector2i((point / Vector2(SUB)).floor())
 	return _mosaic[sub.y * COLS * 2 + sub.x]
 
 
-func colour_at_cell(column: int, row: int) -> int:
-	return _colours[row * COLS + column]
+func has_drawing() -> bool:
+	return _mosaic.count(-1) != _mosaic.size()
+
+
+func undo() -> void:
+	if not on_air and not _history.is_empty():
+		_mosaic = _history.pop_back()
+		queue_redraw()
+
+
+func clear() -> void:
+	if on_air or not has_drawing():
+		return
+	_history.append(_mosaic.duplicate())
+	_mosaic.fill(-1)
+	queue_redraw()
 
 
 func _apply(point: Vector2) -> void:
-	if not Rect2(Vector2.ZERO, custom_minimum_size).has_point(point):
+	if not box_rect().has_point(point):
 		return
-	var cell: Vector2i = Vector2i((point / Vector2(CELL)).floor())
-	var index: int = cell.y * COLS + cell.x
-	if tool == Tool.RECOLOUR:
-		# Recolour the whole word under the finger.
-		if _chars[index] == " ":
-			return
-		var first: int = cell.x
-		while first > 0 and _chars[cell.y * COLS + first - 1] != " ":
-			first -= 1
-		var last: int = cell.x
-		while last < COLS - 1 and _chars[cell.y * COLS + last + 1] != " ":
-			last += 1
-		for x: int in range(first, last + 1):
-			_colours[cell.y * COLS + x] = colour
-	else:
-		# Mosaics only go in empty cells, so text is never painted over.
-		if _chars[index] != " ":
-			return
-		var sub: Vector2i = Vector2i((point / Vector2(SUB)).floor())
-		_mosaic[sub.y * COLS * 2 + sub.x] = colour if tool == Tool.PAINT else -1
+	var sub: Vector2i = Vector2i((point / Vector2(SUB)).floor())
+	_mosaic[sub.y * COLS * 2 + sub.x] = colour
 	queue_redraw()
-	painted.emit()
 
 
 ## Touch and S Pen arrive here too, because Godot turns them into mouse events.
 func _gui_input(event: InputEvent) -> void:
+	if on_air:
+		return
 	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		if button.button_index == MOUSE_BUTTON_LEFT:
-			if button.pressed:
-				_last = button.position
-				_apply(button.position)
-			else:
-				_last = Vector2.INF
-	elif event is InputEventMouseMotion and drag_enabled and _last != Vector2.INF:
+		if button.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if not button.pressed:
+			_last = Vector2.INF
+		elif box_rect().has_point(button.position):
+			_history.append(_mosaic.duplicate())
+			_last = button.position
+			_apply(button.position)
+		else:
+			missed.emit()
+	elif event is InputEventMouseMotion and _last != Vector2.INF:
 		var motion := event as InputEventMouseMotion
 		# Fill in the gaps so a fast stroke stays unbroken.
 		var steps: int = maxi(1, ceili(_last.distance_to(motion.position) / 2.0))
@@ -134,6 +147,13 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, custom_minimum_size), Color.BLACK)
+	if not on_air:
+		# A faint dot grid and a frame show where you can draw.
+		var box: Rect2 = box_rect()
+		for y: int in range(1, BOX.size.y * 3):
+			for x: int in range(1, BOX.size.x * 2):
+				draw_rect(Rect2(box.position + Vector2(x, y) * Vector2(SUB), Vector2.ONE), Color("404040"))
+		draw_rect(box.grow(2), Color("808080"), false, 1.0)
 	for y: int in ROWS * 3:
 		for x: int in COLS * 2:
 			var c: int = _mosaic[y * COLS * 2 + x]

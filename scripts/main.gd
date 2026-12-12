@@ -1,49 +1,64 @@
 extends Control
-## Week 1 spike: can a finger, S Pen and mouse all compose comfortably on one page?
+## Week 1 spike: draw a picture on a teletext page and send it to air.
+
+const HINT: String = "Pick a colour and draw with your finger or pen."
 
 var _page: TeletextView
-var _info: Label
-var _left: VBoxContainer
+var _left: GridContainer
 var _right: VBoxContainer
-var _last_input: String = "none yet"
+var _status: Label
+var _send: Button
+var _editing: Array[Button] = []
 
 
 func _ready() -> void:
 	_page = TeletextView.new()
 	add_child(_page)
-	_left = _column()
-	_right = _column()
+	_page.missed.connect(_say.bind("Draw inside the box."))
 
+	_left = GridContainer.new()
+	_left.columns = 2
+	add_child(_left)
 	var colours := ButtonGroup.new()
-	var grid := GridContainer.new()
-	grid.columns = 2
-	_left.add_child(grid)
-	for i: int in TeletextView.PALETTE.size():
-		var swatch := _button(grid, "", colours, func() -> void: _page.colour = i)
+	# White first, black left out: the eraser does that job.
+	for i: int in [7, 3, 6, 2, 5, 1, 4]:
+		var swatch := _button(_left, "", func() -> void: _page.colour = i)
 		swatch.custom_minimum_size = Vector2(36, 36)
-		swatch.add_theme_stylebox_override("normal", _box(TeletextView.PALETTE[i], Color("555555")))
-		swatch.add_theme_stylebox_override("hover", _box(TeletextView.PALETTE[i], Color("aaaaaa")))
-		swatch.add_theme_stylebox_override("pressed", _box(TeletextView.PALETTE[i], Color("ff9d2e")))
-		swatch.add_theme_stylebox_override("hover_pressed", _box(TeletextView.PALETTE[i], Color("ff9d2e")))
+		swatch.toggle_mode = true
+		swatch.button_group = colours
+		for state: Array in [["normal", "333333"], ["hover", "888888"], ["pressed", "ffffff"], ["hover_pressed", "ffffff"]]:
+			var box := _box(TeletextView.PALETTE[i], Color(state[1]))
+			# The chosen colour gets a thick white ring with a dark gap.
+			if state[1] == "ffffff" and i == 7:
+				box.border_color = Color("ff9d2e")
+			swatch.add_theme_stylebox_override(state[0], box)
 		swatch.button_pressed = i == _page.colour
+		_editing.append(swatch)
+	var eraser := _button(_left, "Rub\nout", func() -> void: _page.colour = TeletextView.ERASER)
+	eraser.custom_minimum_size = Vector2(36, 36)
+	eraser.add_theme_font_size_override("font_size", 9)
+	eraser.toggle_mode = true
+	eraser.button_group = colours
+	_editing.append(eraser)
 
-	var tools := ButtonGroup.new()
-	var names: Array[String] = ["Paint", "Erase", "Recolour"]
-	for i: int in names.size():
-		var b := _button(_right, names[i], tools, func() -> void: _page.tool = i as TeletextView.Tool)
-		b.button_pressed = i == 0
-	var drag := _button(_right, "Drag: on", null, Callable())
-	drag.toggle_mode = true
-	drag.button_pressed = true
-	drag.toggled.connect(func(on: bool) -> void:
-		_page.drag_enabled = on
-		drag.text = "Drag: on" if on else "Drag: off")
-	_button(_right, "Reset", null, _page.reset)
-	_button(_right, "Phone", null, _ring)
+	_right = VBoxContainer.new()
+	_right.add_theme_constant_override("separation", 6)
+	add_child(_right)
+	_editing.append(_button(_right, "Undo", _page.undo))
+	_editing.append(_button(_right, "Clear", _page.clear))
+	_editing.append(_button(_right, "Phone", _ring))
+	_send = _button(_right, "Send\nto air", _toggle_air)
+	_send.custom_minimum_size.y = 52
+	var orange := _box(Color("c2560c"), Color("ff9d2e"))
+	for state: String in ["normal", "hover", "pressed"]:
+		_send.add_theme_stylebox_override(state, orange)
 
-	_info = Label.new()
-	_info.add_theme_font_size_override("font_size", 8)
-	add_child(_info)
+	_status = Label.new()
+	_status.add_theme_font_size_override("font_size", 11)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_status)
+	_say(HINT)
+
 	get_window().size_changed.connect(_fit)
 	_fit()
 
@@ -71,11 +86,20 @@ func _ring() -> void:
 	phone.start("irene_night_3")
 
 
-func _column() -> VBoxContainer:
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
-	add_child(column)
-	return column
+func _toggle_air() -> void:
+	if not _page.on_air and not _page.has_drawing():
+		_say("Draw something first.")
+		return
+	_page.on_air = not _page.on_air
+	for button: Button in _editing:
+		button.disabled = _page.on_air
+		button.modulate.a = 0.3 if _page.on_air else 1.0
+	_send.text = "Keep\ndrawing" if _page.on_air else "Send\nto air"
+	_say("ON AIR. Page 388 is being broadcast." if _page.on_air else HINT)
+
+
+func _say(text: String) -> void:
+	_status.text = text
 
 
 func _box(fill: Color, border: Color) -> StyleBoxFlat:
@@ -86,17 +110,12 @@ func _box(fill: Color, border: Color) -> StyleBoxFlat:
 	return box
 
 
-func _button(parent: Control, text: String, group: ButtonGroup, action: Callable) -> Button:
+func _button(parent: Control, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.focus_mode = Control.FOCUS_ALL
 	button.custom_minimum_size = Vector2(68, 36)
 	button.add_theme_font_size_override("font_size", 11)
-	if group:
-		button.toggle_mode = true
-		button.button_group = group
-	if action.is_valid():
-		button.pressed.connect(action)
+	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
 
@@ -121,24 +140,6 @@ func _layout() -> void:
 	var gap: float = _page.position.x - safe.position.x
 	_left.position = Vector2(safe.position.x + floorf((gap - 76) / 2.0), _page.position.y + 8)
 	_right.position = Vector2(_page.position.x + _page.size.x + floorf((gap - 68) / 2.0), _page.position.y + 8)
-	_info.position = Vector2(safe.position.x + 2, safe.end.y - 56)
-	_show_info()
-
-
-func _show_info() -> void:
-	var view := Vector2i(get_viewport_rect().size)
-	var window: Vector2i = DisplayServer.window_get_size()
-	var times: int = mini(window.x / view.x, window.y / view.y)
-	_info.text = "%dx%d x%d\n%dx%d\ninput:\n%s" % [view.x, view.y, times, window.x, window.y, _last_input]
-
-
-func _input(event: InputEvent) -> void:
-	# Shows what the device is really sending, to compare finger, pen and mouse.
-	var kind: String = ""
-	if event is InputEventScreenTouch:
-		kind = "touch"
-	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
-		kind = "mouse/pen"
-	if kind != "" and kind != _last_input:
-		_last_input = kind
-		_show_info()
+	# The message sits on the empty row just under the drawing box.
+	_status.position = Vector2(_page.position.x, _page.position.y + TeletextView.BOX.end.y * TeletextView.CELL.y - 1)
+	_status.size = Vector2(_page.size.x, TeletextView.CELL.y)
