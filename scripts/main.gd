@@ -1,6 +1,12 @@
 extends Control
 ## Week 1 spike: draw a picture on a teletext page and send it to air.
 
+## Emitted in night mode once the page has aired and the player moves on.
+signal finished(drew: bool)
+
+## Set before adding to the tree when this page is part of a night.
+var night_mode: bool = false
+
 const HINT: String = "Pick a colour and draw with your finger or pen."
 
 var _page: TeletextView
@@ -46,7 +52,8 @@ func _ready() -> void:
 	add_child(_right)
 	_editing.append(_button(_right, "Undo", _page.undo))
 	_editing.append(_button(_right, "Clear", _page.clear))
-	_editing.append(_button(_right, "Phone", _ring))
+	if not night_mode:
+		_editing.append(_button(_right, "Phone", _ring))
 	_send = _button(_right, "Send\nto air", _toggle_air)
 	_send.custom_minimum_size.y = 52
 	var orange := _box(Color("c2560c"), Color("ff9d2e"))
@@ -61,19 +68,14 @@ func _ready() -> void:
 
 	# Deferred: changing the game size during the resize itself leaves the picture
 	# at the old size while clicks use the new one.
-	get_window().size_changed.connect(_fit, CONNECT_DEFERRED)
-	_fit()
-
-
-## Godot's integer scaling leaves borders on 16:10 screens, so pick the game size
-## ourselves: the largest whole-number scale that fits, then fill the window with it.
-func _fit() -> void:
-	var window: Vector2i = get_window().size
-	var times: int = maxi(1, mini(window.x / 640, window.y / 360))
-	# Setting the size raises size_changed again, so only do it when it differs.
-	if get_window().content_scale_size != window / times:
-		get_window().content_scale_size = window / times
+	get_viewport().size_changed.connect(_layout, CONNECT_DEFERRED)
 	_layout.call_deferred()
+
+
+## Lays tonight's two stories on the page, above the picture box.
+func set_stories(stories: Array) -> void:
+	_page.lay_out(stories)
+	_say("A picture is optional. Send it when you're ready.")
 
 
 ## Week 1 check that a Dialogue Manager conversation runs.
@@ -91,14 +93,20 @@ func _ring() -> void:
 
 
 func _toggle_air() -> void:
-	if not _page.on_air and not _page.has_drawing():
+	if night_mode and _page.on_air:
+		finished.emit(_page.has_drawing())
+		return
+	if not night_mode and not _page.on_air and not _page.has_drawing():
 		_say("Draw something first.")
 		return
 	_page.on_air = not _page.on_air
 	for button: Button in _editing:
 		button.disabled = _page.on_air
 		button.modulate.a = 0.3 if _page.on_air else 1.0
-	_send.text = "Keep\ndrawing" if _page.on_air else "Send\nto air"
+	if night_mode:
+		_send.text = "See the\nmorning"
+	else:
+		_send.text = "Keep\ndrawing" if _page.on_air else "Send\nto air"
 	_say("ON AIR. Page 388 is being broadcast." if _page.on_air else HINT)
 
 

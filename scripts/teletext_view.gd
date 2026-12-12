@@ -85,6 +85,19 @@ func write(column: int, row: int, text: String, colour_index: int) -> void:
 		_colours[index] = colour_index
 
 
+## Replaces the text with a night's stories, leaving the picture box free.
+func lay_out(stories: Array) -> void:
+	_chars.fill(" ")
+	write(0, 0, "P388  NORTHLIGHT TEXT   SAT 12 DEC 23:58", 7)
+	for i: int in stories.size():
+		var top: int = 1 + i * 3
+		write(2, top, stories[i]["title"], 3 if i == 0 else 6)
+		for line: int in stories[i]["lines"].size():
+			write(2, top + 1 + line, stories[i]["lines"][line], 7)
+	write(2, 22, "NEXT: RECIPES 389    NOTICES 390", 6)
+	queue_redraw()
+
+
 func box_rect() -> Rect2:
 	return Rect2(BOX.position * CELL, BOX.size * CELL)
 

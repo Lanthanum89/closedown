@@ -2,7 +2,13 @@
 
 A cosy narrative game about the last winter of a regional teletext service, 1994.
 
+## Night 1 (rough, playable)
+
+The game starts here: read three faxes, choose two and how to word them, add a picture, send the page to air and see the morning. All writing is placeholder.
+
 ## Week 1 spike
+
+The drawing test is still there in `main.tscn` (open it and press F6).
 
 One hard-coded page to test composing with finger, S Pen and mouse.
 

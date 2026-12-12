@@ -11,12 +11,13 @@ config_version=5
 [application]
 
 config/name="Closedown"
-run/main_scene="res://main.tscn"
+run/main_scene="res://night.tscn"
 config/features=PackedStringArray("4.7")
 config/icon="res://icon.svg"
 
 [autoload]
 
+ScreenFit="*res://scripts/screen_fit.gd"
 GameState="*res://scripts/game_state.gd"
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 
