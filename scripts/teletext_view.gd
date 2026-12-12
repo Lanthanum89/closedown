@@ -86,9 +86,9 @@ func write(column: int, row: int, text: String, colour_index: int) -> void:
 
 
 ## Replaces the text with a night's stories, leaving the picture box free.
-func lay_out(stories: Array) -> void:
+func lay_out(stories: Array, date: String) -> void:
 	_chars.fill(" ")
-	write(0, 0, "P388  NORTHLIGHT TEXT   SAT 12 DEC 23:58", 7)
+	write(0, 0, "P388  NORTHLIGHT TEXT   " + date, 7)
 	for i: int in stories.size():
 		var top: int = 1 + i * 3
 		write(2, top, stories[i]["title"], 3 if i == 0 else 6)

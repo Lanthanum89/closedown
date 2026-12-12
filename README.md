@@ -2,9 +2,9 @@
 
 A cosy narrative game about the last winter of a regional teletext service, 1994.
 
-## Night 1 (rough, playable)
+## Nights 1 and 2 (rough, playable)
 
-The game starts here: read three faxes, choose two and how to word them, add a picture, send the page to air and see the morning. All writing is placeholder.
+The game starts here: read three faxes, choose two and how to word them, add a picture, send the page to air and see the morning. On night 2 the same three people respond to what you did. All writing is placeholder.
 
 ## Week 1 spike
 

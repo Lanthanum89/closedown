@@ -2,6 +2,10 @@ extends Control
 ## One playable night: read the faxes, choose two, draw, broadcast, see the morning.
 
 var _screen: Control
+var _night: int = 1
+var _faxes: Array[Dictionary] = []
+var _first_picks: Array = [] # what happened on night 1
+var _first_drew: bool = false
 var _picks: Array = [] # [fax id, wording id], top of the page first
 var _cards: Dictionary = {}
 var _go: Button
@@ -52,6 +56,7 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 
 
 func _intro() -> void:
+	_night = 1
 	_picks = []
 	GameState.flags.clear()
 	GameState.warmth.clear()
@@ -63,13 +68,17 @@ func _intro() -> void:
 
 
 func _desk() -> void:
+	if _night == 1:
+		_faxes = NightOne.FAXES
+	else:
+		_faxes = NightTwo.faxes(_first_picks, _first_drew)
 	var column := _column(624)
 	_text(column, "Choose two. The first you pick goes at the top of the page.", 12, Color.YELLOW)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	column.add_child(row)
 	_cards = {}
-	for fax: Dictionary in NightOne.FAXES:
+	for fax: Dictionary in _faxes:
 		var card := VBoxContainer.new()
 		card.custom_minimum_size.x = 204
 		row.add_child(card)
@@ -126,24 +135,48 @@ func _compose() -> void:
 	_show(page)
 	var stories: Array = []
 	for choice: Array in _picks:
-		stories.append(NightOne.wording(choice[0], choice[1]))
-	page.set_stories(stories)
+		stories.append(_wording(choice[0], choice[1]))
+	var date: String = "SAT 12 DEC 23:58" if _night == 1 else "SUN 13 DEC 23:57"
+	page.set_stories(stories, date)
 	page.finished.connect(_morning)
 
 
+func _wording(id: String, wording_id: String) -> Dictionary:
+	for fax: Dictionary in _faxes:
+		if fax["id"] == id:
+			for option: Dictionary in fax["wordings"]:
+				if option["id"] == wording_id:
+					return option
+	return {}
+
+
+func _second_night() -> void:
+	_night = 2
+	_picks = []
+	_desk()
+
+
 func _morning(drew: bool) -> void:
-	for choice: Array in _picks:
-		if choice == ["recipe", "one"]:
-			GameState.flags["recipe_for_one"] = true
 	var column := _column(480)
+	if _night == 2:
+		_text(column, "THE SECOND MORNING", 16, Color.YELLOW)
+		for item: String in NightTwo.morning(_picks, drew, _first_picks, _first_drew):
+			_text(column, item)
+		_text(column, "Maureen: \"That's two nights. They know someone's here now.\"", 12, Color.CYAN)
+		_button(column, "Start again from night 1", _intro)
+		return
+
+	_first_picks = _picks.duplicate(true)
+	_first_drew = drew
+	GameState.flags["recipe_for_one"] = NightOne.wording_chosen(_picks, "recipe") == "one"
 	_text(column, "THE NEXT MORNING", 16, Color.YELLOW)
 	for item: String in NightOne.morning(_picks, drew):
 		_text(column, item)
 	# Her call is about the printed recipe, so she only rings if it ran.
-	for choice: Array in _picks:
-		if choice[0] == "recipe":
-			_button(column, "Irene is ringing. Answer it", _irene)
-	_button(column, "Play the night again", _intro)
+	if NightOne.wording_chosen(_picks, "recipe") != "":
+		_button(column, "Irene is ringing. Answer it", _irene)
+	_button(column, "Start night 2", _second_night)
+	_button(column, "Play night 1 again", _intro)
 
 
 func _irene() -> void:

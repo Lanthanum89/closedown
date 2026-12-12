@@ -33,37 +33,40 @@ const FAXES: Array[Dictionary] = [
 ]
 
 
-static func fax(id: String) -> Dictionary:
-	for item: Dictionary in FAXES:
-		if item["id"] == id:
-			return item
-	return {}
+## The wording picked for a fax, or "" if it was left out.
+static func wording_chosen(picks: Array, id: String) -> String:
+	for choice: Array in picks:
+		if choice[0] == id:
+			return choice[1]
+	return ""
 
 
-static func wording(id: String, wording_id: String) -> Dictionary:
-	for item: Dictionary in fax(id)["wordings"]:
-		if item["id"] == wording_id:
-			return item
-	return {}
+## Where Pickle stands after night 1: "home", "lead", "missing" or "ignored".
+static func dog_state(picks: Array, drew: bool) -> String:
+	for i: int in picks.size():
+		if picks[i][0] == "dog":
+			if drew:
+				return "home"
+			return "lead" if i == 0 or picks[i][1] == "jodie" else "missing"
+	return "ignored"
 
 
 ## What happened overnight. `picks` is [[fax id, wording id], ...], top of the page first.
 static func morning(picks: Array, drew: bool) -> Array[String]:
 	var chosen: Dictionary = {}
-	var slot: Dictionary = {}
-	for i: int in picks.size():
-		chosen[picks[i][0]] = picks[i][1]
-		slot[picks[i][0]] = i
+	for choice: Array in picks:
+		chosen[choice[0]] = choice[1]
 
 	var news: Array[String] = []
-	if not chosen.has("dog"):
-		news.append("Jodie watched every page until closedown, waiting for Pickle. He is still out.")
-	elif drew:
-		news.append("A bus driver saw your picture at 1 a.m. and looked under the bench. Pickle is home.")
-	elif slot["dog"] == 0 or chosen["dog"] == "jodie":
-		news.append("Someone rang Jodie about a brown dog by the canal. She is going to look after school.")
-	else:
-		news.append("Nobody rang about Pickle. A notice with no picture is easy to miss.")
+	match dog_state(picks, drew):
+		"ignored":
+			news.append("Jodie watched every page until closedown, waiting for Pickle. He is still out.")
+		"home":
+			news.append("A bus driver saw your picture at 1 a.m. and looked under the bench. Pickle is home.")
+		"lead":
+			news.append("Someone rang Jodie about a brown dog by the canal. She is going to look after school.")
+		"missing":
+			news.append("Nobody rang about Pickle. A notice with no picture is easy to miss.")
 
 	if not chosen.has("recipe"):
 		news.append("Irene sat up for her correction. It never came.")

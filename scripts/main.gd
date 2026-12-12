@@ -73,8 +73,8 @@ func _ready() -> void:
 
 
 ## Lays tonight's two stories on the page, above the picture box.
-func set_stories(stories: Array) -> void:
-	_page.lay_out(stories)
+func set_stories(stories: Array, date: String) -> void:
+	_page.lay_out(stories, date)
 	_say("A picture is optional. Send it when you're ready.")
 
 
