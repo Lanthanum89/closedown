@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://csmngujh0r6w5"
+path="res://.godot/imported/irene.dialogue-d78157376f31e03fe438601a8e0c8319.tres"
+
+[deps]
+
+source_file="res://dialogue/irene.dialogue"
+dest_files=["res://.godot/imported/irene.dialogue-d78157376f31e03fe438601a8e0c8319.tres"]
+
+[params]
+
+defaults=true
