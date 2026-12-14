@@ -3,8 +3,9 @@
 Draft, 14 December 2026. Ending B, "the page comes back to you", over seven nights.
 
 - Nights 1 and 2 are as built in `scripts/night_one.gd` and `scripts/night_two.gd`, with the changes that decisions 1 to 3 make to them. Those are set out under "Nights 1 and 2" and are in the code.
-- Nights 3 to 7 are new. None of it is in the game yet.
+- Night 3 is in the game, in `scripts/night_three.gd`. Nights 4 to 7 are not yet.
 - Every page story below is a title plus two lines, 38 characters at most, in the characters the page can draw. They were checked by script, not by eye.
+- On the page, as on nights 1 and 2 since the Bedstead font, the title is in capitals and the two lines are in sentence case. The page stories below are written in capitals throughout. Picture prompts and footers stay in capitals.
 - Names I have made up are provisional: Pauline, Joyce, Malcolm, D. Tranter, the number 6, Harbour Street's library.
 - What has been decided and what is still open are at the end, under "Decisions".
 

@@ -60,6 +60,7 @@ func _intro() -> void:
 	_picks = []
 	GameState.flags.clear()
 	GameState.standing.clear()
+	GameState.before.clear()
 	var column := _column(440)
 	_text(column, "NORTHLIGHT TEXT, WINTER 1994", 16, Color.YELLOW)
 	_text(column, "The station's text pages close in spring. Until then, the night shift is yours.")
@@ -70,8 +71,10 @@ func _intro() -> void:
 func _desk() -> void:
 	if _night == 1:
 		_faxes = NightOne.FAXES
-	else:
+	elif _night == 2:
 		_faxes = NightTwo.faxes(_first_picks, _first_drew)
+	else:
+		_faxes = NightThree.faxes(GameState.standing, GameState.flags)
 	var column := _column(624)
 	_text(column, "Choose two. The first you pick goes at the top of the page.", 12, Color.YELLOW)
 	var row := HBoxContainer.new()
@@ -136,9 +139,10 @@ func _compose() -> void:
 	var stories: Array = []
 	for choice: Array in _picks:
 		stories.append(_wording(choice[0], choice[1]))
-	# The weekend of 10 and 11 December 1994.
-	var date: String = "SAT 10 DEC 23:58" if _night == 1 else "SUN 11 DEC 23:57"
-	page.set_stories(stories, date, NightOne.picture_prompt(_picks))
+	# The weekend of 10 and 11 December 1994, then the Saturday after.
+	var date: String = ["SAT 10 DEC 23:58", "SUN 11 DEC 23:57", NightThree.DATE][_night - 1]
+	var prompt: String = NightThree.picture_prompt(_picks) if _night == 3 else NightOne.picture_prompt(_picks)
+	page.set_stories(stories, date, prompt)
 	page.finished.connect(_morning)
 
 
@@ -157,8 +161,31 @@ func _second_night() -> void:
 	_desk()
 
 
+## Maureen hands over a week later. Night 3 reads only the standings and flags.
+func _third_night() -> void:
+	_night = 3
+	_picks = []
+	var column := _column(440)
+	_text(column, "SATURDAY 17 DECEMBER 1994", 16, Color.YELLOW)
+	_text(column, "Maureen: \"%s\"" % NightThree.HANDOVER, 12, Color.CYAN)
+	_button(column, "Read the faxes", _desk)
+
+
 func _morning(drew: bool) -> void:
 	var column := _column(480)
+	if _night == 3:
+		var standing: Dictionary = GameState.standing.duplicate()
+		_text(column, "THE THIRD MORNING", 16, Color.YELLOW)
+		for item: String in NightThree.morning(_picks, drew, standing, GameState.flags):
+			_text(column, item)
+		var rings: bool = NightThree.irene_rings(_picks, drew, standing, GameState.flags)
+		GameState.standing = NightThree.standings(_picks, drew, standing, GameState.flags)
+		GameState.before = standing
+		if rings:
+			_button(column, "Irene is ringing. Answer it", _irene.bind("irene_night_3"))
+		_button(column, "Start again from night 1", _intro)
+		return
+
 	if _night == 2:
 		GameState.standing = NightTwo.standings(_picks, drew, _first_picks, _first_drew)
 		GameState.flags["driver_thanked"] = NightTwo.driver_thanked(_picks, drew, _first_picks, _first_drew)
@@ -167,6 +194,7 @@ func _morning(drew: bool) -> void:
 		for item: String in NightTwo.morning(_picks, drew, _first_picks, _first_drew):
 			_text(column, item)
 		_text(column, "Maureen: \"That's two nights. They know someone's here now.\"", 12, Color.CYAN)
+		_button(column, "Start night 3", _third_night)
 		_button(column, "Start again from night 1", _intro)
 		return
 
@@ -178,12 +206,12 @@ func _morning(drew: bool) -> void:
 		_text(column, item)
 	# Her call is about the printed recipe, so she only rings if it ran.
 	if NightOne.wording_chosen(_picks, "recipe") != "":
-		_button(column, "Irene is ringing. Answer it", _irene)
+		_button(column, "Irene is ringing. Answer it", _irene.bind("irene_night_1"))
 	_button(column, "Start night 2", _second_night)
 	_button(column, "Play night 1 again", _intro)
 
 
-func _irene() -> void:
+func _irene(cue: String) -> void:
 	if _screen.has_node("Call"):
 		return
 	var phone := preload("res://scripts/phone_call.gd").new(load("res://dialogue/irene.dialogue"))
@@ -195,4 +223,4 @@ func _irene() -> void:
 	centre.add_child(phone)
 	_screen.add_child(centre)
 	phone.tree_exited.connect(centre.queue_free)
-	phone.start("irene_night_1")
+	phone.start(cue)

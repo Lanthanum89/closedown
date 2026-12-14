@@ -2,9 +2,9 @@
 
 A cosy narrative game about the last winter of a regional teletext service, 1994.
 
-## Nights 1 and 2 (rough, playable)
+## Nights 1 to 3 (rough, playable)
 
-The game starts here: read three faxes, choose two and how to word them, add a picture, send the page to air and see the morning. On night 2 the same three people respond to what you did. All writing is placeholder.
+The game starts here: read three faxes, choose two and how to word them, add a picture, send the page to air and see the morning. On night 2 the same three people respond to what you did. Night 3 is a week later: what each of them sends depends on how they stand with the night desk after night 2. The writing on nights 1 and 2 is placeholder; night 3's is from `docs/STORY.md`.
 
 The storyline for nights 3 to 7, and the rules the nights share, are in `docs/STORY.md`.
 
@@ -14,6 +14,10 @@ Plays every choice on nights 1 and 2 and checks that each morning reads in full,
 
     godot --headless --import
     godot --headless -s tests/story_test.gd
+
+Night 3 has its own test. It starts from every combination of standings and checks each morning, that standings move by the rule, that the picture is Irene's alone, and that night 2 can lead to everything night 3 expects:
+
+    godot --headless -s tests/night_three_test.gd
 
 ## Week 1 spike
 
