@@ -6,9 +6,11 @@ A cosy narrative game about the last winter of a regional teletext service, 1994
 
 The game starts here: read three faxes, choose two and how to word them, add a picture, send the page to air and see the morning. On night 2 the same three people respond to what you did. All writing is placeholder.
 
+The storyline for nights 3 to 7, and the rules the nights share, are in `docs/STORY.md`.
+
 ## Test
 
-Plays every choice on nights 1 and 2 and checks that each morning reads in full and that every story fits on the page:
+Plays every choice on nights 1 and 2 and checks that each morning reads in full, that every story fits on the page, that a picture does the same job as the kind wording, and that everyone ends night 2 with a standing:
 
     godot --headless --import
     godot --headless -s tests/story_test.gd

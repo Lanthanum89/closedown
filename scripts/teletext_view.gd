@@ -8,6 +8,8 @@ const CELL := Vector2i(12, 15)
 const SUB := Vector2i(6, 5) # one mosaic block inside a cell
 ## The box the player can draw in, in character cells.
 const BOX := Rect2i(2, 8, 36, 13)
+## The row just above the box, where a night's picture prompt goes.
+const PROMPT_ROW: int = 7
 
 # The eight teletext colours, in the usual order.
 const PALETTE: Array[Color] = [
@@ -15,25 +17,11 @@ const PALETTE: Array[Color] = [
 	Color("0000ff"), Color("ff00ff"), Color("00ffff"), Color("ffffff"),
 ]
 
-# 5 x 7 capitals; each number is one row, high bit on the left.
-const FONT: Dictionary = {
-	"A": [14,17,17,31,17,17,17], "B": [30,17,17,30,17,17,30], "C": [14,17,16,16,16,17,14],
-	"D": [30,17,17,17,17,17,30], "E": [31,16,16,30,16,16,31], "F": [31,16,16,30,16,16,16],
-	"G": [14,17,16,23,17,17,15], "H": [17,17,17,31,17,17,17], "I": [14,4,4,4,4,4,14],
-	"J": [7,2,2,2,2,18,12], "K": [17,18,20,24,20,18,17], "L": [16,16,16,16,16,16,31],
-	"M": [17,27,21,21,17,17,17], "N": [17,25,21,19,17,17,17], "O": [14,17,17,17,17,17,14],
-	"P": [30,17,17,30,16,16,16], "Q": [14,17,17,17,21,18,13], "R": [30,17,17,30,20,18,17],
-	"S": [15,16,16,14,1,1,30], "T": [31,4,4,4,4,4,4], "U": [17,17,17,17,17,17,14],
-	"V": [17,17,17,17,17,10,4], "W": [17,17,17,21,21,21,10], "X": [17,17,10,4,10,17,17],
-	"Y": [17,17,10,4,4,4,4], "Z": [31,1,2,4,8,16,31],
-	"0": [14,17,19,21,25,17,14], "1": [4,12,4,4,4,4,14], "2": [14,17,1,2,4,8,31],
-	"3": [31,2,4,2,1,17,14], "4": [2,6,10,18,31,2,2], "5": [31,16,30,1,1,17,14],
-	"6": [6,8,16,30,17,17,14], "7": [31,1,2,4,8,8,8], "8": [14,17,17,14,17,17,14],
-	"9": [14,17,17,15,1,2,12],
-	".": [0,0,0,0,0,12,12], ",": [0,0,0,0,12,4,8], ":": [0,12,12,0,12,12,0],
-	"!": [4,4,4,4,4,0,4], "?": [14,17,1,2,4,0,4], "-": [0,0,0,31,0,0,0],
-	"'": [12,4,8,0,0,0,0], "/": [0,1,2,4,8,16,0], "£": [6,9,8,28,8,8,31],
-}
+# Bedstead draws the SAA5050 shapes. At size 20 a character is 12 x 20, so it is
+# squashed to three quarters height to sit in the 12 x 15 cell.
+const FONT: FontFile = preload("res://fonts/bedstead.otf")
+const FONT_SIZE: int = 20
+const SQUASH: float = 0.75
 
 ## Emitted when someone taps the page outside the drawing box.
 signal missed
@@ -46,6 +34,7 @@ var on_air: bool = false:
 	set(value):
 		on_air = value
 		_last = Vector2.INF
+		_show_prompt()
 		queue_redraw()
 
 var _chars: Array[String] = []
@@ -53,6 +42,7 @@ var _colours: PackedInt32Array = []
 var _mosaic: PackedInt32Array = [] # one colour per sub-block, -1 is empty
 var _last: Vector2 = Vector2.INF
 var _history: Array[PackedInt32Array] = [] # the drawing before each stroke
+var _prompt: String = "" # tonight's line above the box; not broadcast
 
 
 func _init() -> void:
@@ -81,12 +71,14 @@ func reset() -> void:
 func write(column: int, row: int, text: String, colour_index: int) -> void:
 	for i: int in mini(text.length(), COLS - column):
 		var index: int = row * COLS + column + i
-		_chars[index] = text[i].to_upper()
+		_chars[index] = text[i]
 		_colours[index] = colour_index
 
 
 ## Replaces the text with a night's stories, leaving the picture box free.
-func lay_out(stories: Array, date: String) -> void:
+## `prompt` is written above the box while the page is being composed.
+func lay_out(stories: Array, date: String, prompt: String = "") -> void:
+	_prompt = prompt
 	_chars.fill(" ")
 	write(0, 0, "P388  NORTHLIGHT TEXT   " + date, 7)
 	for i: int in stories.size():
@@ -95,7 +87,17 @@ func lay_out(stories: Array, date: String) -> void:
 		for line: int in stories[i]["lines"].size():
 			write(2, top + 1 + line, stories[i]["lines"][line], 7)
 	write(2, 22, "NEXT: RECIPES 389    NOTICES 390", 6)
+	_show_prompt()
 	queue_redraw()
+
+
+## The prompt is an instruction to whoever is composing, so it comes off the page on air.
+func _show_prompt() -> void:
+	if _prompt == "":
+		return
+	write(2, PROMPT_ROW, " ".repeat(COLS - 2), 2)
+	if not on_air:
+		write(2, PROMPT_ROW, _prompt, 2)
 
 
 func box_rect() -> Rect2:
@@ -172,14 +174,14 @@ func _draw() -> void:
 			var c: int = _mosaic[y * COLS * 2 + x]
 			if c >= 0:
 				draw_rect(Rect2(Vector2(x, y) * Vector2(SUB), Vector2(SUB)), PALETTE[c])
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, SQUASH))
+	var tall: float = CELL.y / SQUASH
+	var ascent: float = FONT.get_ascent(FONT_SIZE)
 	for row: int in ROWS:
 		for column: int in COLS:
 			var index: int = row * COLS + column
-			if not FONT.has(_chars[index]):
+			if _chars[index] == " ":
 				continue
-			var origin := Vector2(column * CELL.x + 1, row * CELL.y)
-			var glyph: Array = FONT[_chars[index]]
-			for gy: int in 7:
-				for gx: int in 5:
-					if int(glyph[gy]) & (16 >> gx):
-						draw_rect(Rect2(origin + Vector2(gx * 2, gy * 2), Vector2(2, 2)), PALETTE[_colours[index]])
+			var baseline := Vector2(column * CELL.x, row * tall + ascent)
+			draw_char(FONT, baseline, _chars[index], FONT_SIZE, PALETTE[_colours[index]])
+	draw_set_transform(Vector2.ZERO)

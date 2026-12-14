@@ -72,9 +72,10 @@ func _ready() -> void:
 	_layout.call_deferred()
 
 
-## Lays tonight's two stories on the page, above the picture box.
-func set_stories(stories: Array, date: String) -> void:
-	_page.lay_out(stories, date)
+## Lays tonight's two stories on the page, above the picture box. `prompt` is the line
+## above the box on a night when somebody on the page has a use for a picture.
+func set_stories(stories: Array, date: String, prompt: String = "") -> void:
+	_page.lay_out(stories, date, prompt)
 	_say("A picture is optional. Send it when you're ready.")
 
 
@@ -89,7 +90,7 @@ func _ring() -> void:
 	phone.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 8)
 	phone.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	phone.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	phone.start("irene_night_3")
+	phone.start("irene_night_1")
 
 
 func _toggle_air() -> void:

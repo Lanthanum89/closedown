@@ -1,11 +1,10 @@
-~ irene_night_3
+~ irene_night_1
 if GameState.ran("recipe_for_one")
 	Irene: You halved the suet. Somebody's been listening.
 else
 	Irene: Still serves four, I see.
 - Ask who the four were
 	Irene: Three of them moved out and one of them died. In that order, thankfully.
-	do GameState.add_warmth("irene", 1)
 - Promise to fix it
 	Irene: Don't promise. Just fix it.
 => END
