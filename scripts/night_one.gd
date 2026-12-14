@@ -2,6 +2,9 @@ class_name NightOne
 extends RefCounted
 ## Night 1: the writing and the consequences. All of it is placeholder text.
 
+## The line above the picture box when Jodie's story is on the page.
+const PICTURE_PROMPT: String = "DRAW PICKLE IN THE BOX:"
+
 const FAXES: Array[Dictionary] = [
 	{
 		"id": "dog",
@@ -41,13 +44,22 @@ static func wording_chosen(picks: Array, id: String) -> String:
 	return ""
 
 
+## The line above the picture box, or "" when nobody on the page has a use for a picture.
+## On nights 1 and 2 the picture is Jodie's.
+static func picture_prompt(picks: Array) -> String:
+	return PICTURE_PROMPT if wording_chosen(picks, "dog") != "" else ""
+
+
 ## Where Pickle stands after night 1: "home", "lead", "missing" or "ignored".
+## A picture does the same job as Jodie's own words and no more. Either one finds a
+## lead, and so does the top of the page. It takes both to bring him home.
 static func dog_state(picks: Array, drew: bool) -> String:
 	for i: int in picks.size():
 		if picks[i][0] == "dog":
-			if drew:
+			var kind: bool = drew or picks[i][1] == "jodie"
+			if kind and i == 0:
 				return "home"
-			return "lead" if i == 0 or picks[i][1] == "jodie" else "missing"
+			return "lead" if kind or i == 0 else "missing"
 	return "ignored"
 
 
@@ -62,7 +74,11 @@ static func morning(picks: Array, drew: bool) -> Array[String]:
 		"ignored":
 			news.append("Jodie watched every page until closedown, waiting for Pickle. He is still out.")
 		"home":
-			news.append("A bus driver saw your picture at 1 a.m. and looked under the bench. Pickle is home.")
+			# With her own words on the page, a picture changes nothing.
+			if chosen["dog"] == "jodie":
+				news.append("A bus driver read Jodie's words at 1 a.m. and looked under the bench. Pickle is home.")
+			else:
+				news.append("A bus driver saw your picture at 1 a.m. and looked under the bench. Pickle is home.")
 		"lead":
 			news.append("Someone rang Jodie about a brown dog by the canal. She is going to look after school.")
 		"missing":

@@ -67,49 +67,110 @@ static func _box41(yesterday: String) -> Dictionary:
 	return {"id": "box41", "from": "Letter: Box 41", "message": message, "wordings": options}
 
 
-## What happened after night 2. `before` and `drew_before` are night 1's choices.
-static func morning(picks: Array, drew: bool, before: Array, drew_before: bool) -> Array[String]:
-	var dog: String = NightOne.dog_state(before, drew_before)
-	var recipe: String = NightOne.wording_chosen(before, "recipe")
-	var box41: String = NightOne.wording_chosen(before, "box41")
-	var news: Array[String] = []
+const PEOPLE: Array[String] = ["jodie", "irene", "box41"]
+
+## The morning's line for each way night 2 can end, by person.
+const NEWS: Dictionary = {
+	"jodie": {
+		"thanked": "A driver on the number 6 taped your page to his cab window.",
+		"unthanked": "Jodie's thank you never aired. The bus driver does not know a girl slept well.",
+		"gave_up": "Jodie did not send another fax. Her mum rang to ask us to stop her hoping.",
+		"shed": "Three people checked their sheds. One found Pickle, cold and very pleased.",
+		"canteen": "Someone matched your drawing to a dog asleep in the depot canteen. Pickle is home.",
+		"posters": "Two calls, neither of them Pickle. Jodie has started drawing posters.",
+	},
+	"irene": {
+		"invited": "Irene knocked next door with a covered bowl. They talked until the milk float came.",
+		"second_plate": "Irene cooked for two and then did not know who the second plate was for.",
+		"unplugged": "Two nights without a word from us. Irene has unplugged the answerphone.",
+		"hung_up": "Irene rang once, listened to the tape hiss and put the phone down.",
+	},
+	"box41": {
+		"yes": "The answer to 7 across came by fax at 2 a.m., followed by the word 'Yes'.",
+		"company": "A reply for Box 41. 'I never wanted a car. I wanted the company.'",
+		"polite": "The crossword lady wrote back politely. They may stay polite for some time.",
+		"no_replies": "No replies. He says the car was the only interesting thing about him.",
+		"lapsed": "His reply never ran. The crossword lady thinks he changed his mind.",
+		"silent": "Box 41 did not write again.",
+	},
+}
+
+## How each ending leaves that person with the night desk: "close", "civil" or "quiet".
+## Night 3 starts from this. The table is in docs/STORY.md.
+const STANDING: Dictionary = {
+	"jodie": {
+		"thanked": "close", "unthanked": "close", "shed": "close", "canteen": "close",
+		"posters": "civil", "gave_up": "quiet",
+	},
+	"irene": {
+		"invited": "close", "second_plate": "civil", "hung_up": "civil", "unplugged": "quiet",
+	},
+	"box41": {
+		"yes": "close", "company": "close", "polite": "civil", "no_replies": "civil",
+		"lapsed": "civil", "silent": "quiet",
+	},
+}
+
+
+## How night 2 ended for each person, as a short name. The morning's news and the
+## standings are both read from this. `before` and `drew_before` are night 1's choices.
+static func outcomes(picks: Array, drew: bool, before: Array, drew_before: bool) -> Dictionary:
+	var ended: Dictionary = {}
 
 	var tonight: String = NightOne.wording_chosen(picks, "dog")
-	if dog == "home":
-		if tonight == "":
-			news.append("Jodie's thank you never aired. The bus driver does not know a girl slept well.")
-		else:
-			news.append("A driver on the number 6 taped your page to his cab window.")
+	if NightOne.dog_state(before, drew_before) == "home":
+		ended["jodie"] = "thanked" if tonight != "" else "unthanked"
 	elif tonight == "":
-		news.append("Jodie did not send another fax. Her mum rang to ask us to stop her hoping.")
-	elif drew:
-		news.append("Someone matched your drawing to a dog asleep in the depot canteen. Pickle is home.")
+		ended["jodie"] = "gave_up"
 	elif tonight == "jodie":
-		news.append("Three people checked their sheds. One found Pickle, cold and very pleased.")
+		# With her own words on the page, a picture changes nothing.
+		ended["jodie"] = "shed"
+	elif drew:
+		ended["jodie"] = "canteen"
 	else:
-		news.append("Two calls, neither of them Pickle. Jodie has started drawing posters.")
+		ended["jodie"] = "posters"
 
 	tonight = NightOne.wording_chosen(picks, "recipe")
 	if tonight == "invite":
-		news.append("Irene knocked next door with a covered bowl. They talked until the milk float came.")
+		ended["irene"] = "invited"
 	elif tonight == "method":
-		news.append("Irene cooked for two and then did not know who the second plate was for.")
-	elif recipe == "":
-		news.append("Two nights without a word from us. Irene has unplugged the answerphone.")
+		ended["irene"] = "second_plate"
+	elif NightOne.wording_chosen(before, "recipe") == "":
+		ended["irene"] = "unplugged"
 	else:
-		news.append("Irene rang once, listened to the tape hiss and put the phone down.")
+		ended["irene"] = "hung_up"
 
 	tonight = NightOne.wording_chosen(picks, "box41")
-	if tonight == "open" and box41 == "true":
-		news.append("The answer to 7 across came by fax at 2 a.m., followed by the word 'Yes'.")
-	elif tonight == "open":
-		news.append("A reply for Box 41. 'I never wanted a car. I wanted the company.'")
-	elif tonight == "careful" and box41 == "true":
-		news.append("The crossword lady wrote back politely. They may stay polite for some time.")
+	var she_wrote: bool = NightOne.wording_chosen(before, "box41") == "true"
+	if tonight == "open":
+		ended["box41"] = "yes" if she_wrote else "company"
 	elif tonight == "careful":
-		news.append("No replies. He says the car was the only interesting thing about him.")
-	elif box41 == "true":
-		news.append("His reply never ran. The crossword lady thinks he changed his mind.")
+		ended["box41"] = "polite" if she_wrote else "no_replies"
 	else:
-		news.append("Box 41 did not write again.")
+		ended["box41"] = "lapsed" if she_wrote else "silent"
+	return ended
+
+
+## What happened after night 2: one line each for Jodie, Irene and Box 41.
+static func morning(picks: Array, drew: bool, before: Array, drew_before: bool) -> Array[String]:
+	var ended: Dictionary = outcomes(picks, drew, before, drew_before)
+	var news: Array[String] = []
+	for person: String in PEOPLE:
+		var lines: Dictionary = NEWS[person]
+		news.append(lines.get(ended[person], "NO NEWS WRITTEN FOR %s: %s" % [person, ended[person]]))
 	return news
+
+
+## Where the three stand with the night desk after night 2.
+static func standings(picks: Array, drew: bool, before: Array, drew_before: bool) -> Dictionary:
+	var ended: Dictionary = outcomes(picks, drew, before, drew_before)
+	var result: Dictionary = {}
+	for person: String in PEOPLE:
+		var table: Dictionary = STANDING[person]
+		result[person] = table.get(ended[person], "NO STANDING FOR %s: %s" % [person, ended[person]])
+	return result
+
+
+## True if Pickle came home after night 1 and Jodie's thank you ran on night 2.
+static func driver_thanked(picks: Array, drew: bool, before: Array, drew_before: bool) -> bool:
+	return outcomes(picks, drew, before, drew_before)["jodie"] == "thanked"

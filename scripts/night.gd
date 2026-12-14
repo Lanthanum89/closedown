@@ -59,7 +59,7 @@ func _intro() -> void:
 	_night = 1
 	_picks = []
 	GameState.flags.clear()
-	GameState.warmth.clear()
+	GameState.standing.clear()
 	var column := _column(440)
 	_text(column, "NORTHLIGHT TEXT, WINTER 1994", 16, Color.YELLOW)
 	_text(column, "The station's text pages close in spring. Until then, the night shift is yours.")
@@ -138,7 +138,7 @@ func _compose() -> void:
 		stories.append(_wording(choice[0], choice[1]))
 	# The weekend of 10 and 11 December 1994.
 	var date: String = "SAT 10 DEC 23:58" if _night == 1 else "SUN 11 DEC 23:57"
-	page.set_stories(stories, date)
+	page.set_stories(stories, date, NightOne.picture_prompt(_picks))
 	page.finished.connect(_morning)
 
 
@@ -160,6 +160,8 @@ func _second_night() -> void:
 func _morning(drew: bool) -> void:
 	var column := _column(480)
 	if _night == 2:
+		GameState.standing = NightTwo.standings(_picks, drew, _first_picks, _first_drew)
+		GameState.flags["driver_thanked"] = NightTwo.driver_thanked(_picks, drew, _first_picks, _first_drew)
 		_text(column, "THE SECOND MORNING", 16, Color.YELLOW)
 		for item: String in NightTwo.morning(_picks, drew, _first_picks, _first_drew):
 			_text(column, item)
@@ -192,4 +194,4 @@ func _irene() -> void:
 	centre.add_child(phone)
 	_screen.add_child(centre)
 	phone.tree_exited.connect(centre.queue_free)
-	phone.start("irene_night_3")
+	phone.start("irene_night_1")

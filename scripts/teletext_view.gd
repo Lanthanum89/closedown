@@ -8,6 +8,8 @@ const CELL := Vector2i(12, 15)
 const SUB := Vector2i(6, 5) # one mosaic block inside a cell
 ## The box the player can draw in, in character cells.
 const BOX := Rect2i(2, 8, 36, 13)
+## The row just above the box, where a night's picture prompt goes.
+const PROMPT_ROW: int = 7
 
 # The eight teletext colours, in the usual order.
 const PALETTE: Array[Color] = [
@@ -46,6 +48,7 @@ var on_air: bool = false:
 	set(value):
 		on_air = value
 		_last = Vector2.INF
+		_show_prompt()
 		queue_redraw()
 
 var _chars: Array[String] = []
@@ -53,6 +56,7 @@ var _colours: PackedInt32Array = []
 var _mosaic: PackedInt32Array = [] # one colour per sub-block, -1 is empty
 var _last: Vector2 = Vector2.INF
 var _history: Array[PackedInt32Array] = [] # the drawing before each stroke
+var _prompt: String = "" # tonight's line above the box; not broadcast
 
 
 func _init() -> void:
@@ -86,7 +90,9 @@ func write(column: int, row: int, text: String, colour_index: int) -> void:
 
 
 ## Replaces the text with a night's stories, leaving the picture box free.
-func lay_out(stories: Array, date: String) -> void:
+## `prompt` is written above the box while the page is being composed.
+func lay_out(stories: Array, date: String, prompt: String = "") -> void:
+	_prompt = prompt
 	_chars.fill(" ")
 	write(0, 0, "P388  NORTHLIGHT TEXT   " + date, 7)
 	for i: int in stories.size():
@@ -95,7 +101,17 @@ func lay_out(stories: Array, date: String) -> void:
 		for line: int in stories[i]["lines"].size():
 			write(2, top + 1 + line, stories[i]["lines"][line], 7)
 	write(2, 22, "NEXT: RECIPES 389    NOTICES 390", 6)
+	_show_prompt()
 	queue_redraw()
+
+
+## The prompt is an instruction to whoever is composing, so it comes off the page on air.
+func _show_prompt() -> void:
+	if _prompt == "":
+		return
+	write(2, PROMPT_ROW, " ".repeat(COLS - 2), 2)
+	if not on_air:
+		write(2, PROMPT_ROW, _prompt, 2)
 
 
 func box_rect() -> Rect2:
