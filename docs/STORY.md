@@ -2,11 +2,11 @@
 
 Draft, 14 December 2026. Ending B, "the page comes back to you", over seven nights.
 
-- Nights 1 and 2 are as built in `scripts/night_one.gd` and `scripts/night_two.gd`. They are summarised here, not rewritten.
+- Nights 1 and 2 are as built in `scripts/night_one.gd` and `scripts/night_two.gd`, apart from the changes that decisions 1 to 3 make to them. Those are set out under "Nights 1 and 2" and are not in the code yet.
 - Nights 3 to 7 are new. None of it is in the game yet.
 - Every page story below is a title plus two lines, 38 characters at most, in the characters the page can draw. They were checked by script, not by eye.
 - Names I have made up are provisional: Pauline, Joyce, Malcolm, D. Tranter, the number 6, Harbour Street's library.
-- The open questions are collected at the end, under "Decisions needed".
+- What has been decided and what is still open are at the end, under "Decisions".
 
 ## How the story is carried
 
@@ -25,13 +25,15 @@ On nights 3 to 6 each story has a **plain** wording and a **kind** wording.
 
 Standing is how they stand with the page, not how their life is going. Once Irene knows Pauline, or Malcolm has met Joyce, that is not undone. Someone who drops from close to civil has not lost a friend. They have less to say to us.
 
+Standing replaces the old warmth number. Phone calls do not move it.
+
 ### Quiet people
 
 A quiet person does not write. Something arrives about them instead: a letter from Jodie's mum, a wordless answerphone message, a slip from the notices desk. You can still put something on the page for them, unasked. The kind wording brings them back to civil.
 
 ### The picture
 
-One person a night has a use for a picture. If their story is on the page with the plain wording and you draw anything, it counts as the kind wording and the morning shows the picture line. With the kind wording a picture changes nothing. For anyone else a picture changes nothing. On night 5 it has a small cost.
+One person a night has a use for a picture. If their story is on the page with the plain wording and you draw anything, it counts as the kind wording and the morning shows the picture line. With the kind wording a picture changes nothing. For anyone else a picture changes nothing. On night 5 it has a small cost. The rule holds from night 1.
 
 ### Who is on the desk
 
@@ -53,9 +55,52 @@ On night 4 the regular with the lowest standing does not write. If two are level
 - `driver_ran`: the driver's notice was on the page on night 4.
 - `notice_ran`: head office's notice was on the page on night 5.
 
-## Nights 1 and 2 (as built)
+## Nights 1 and 2
 
-Night 1: Jodie's lost dog, Irene's suet, Box 41's advert. Night 2: the same three answer what you did. Night 3 reads night 2's morning like this.
+Night 1: Jodie's lost dog, Irene's suet, Box 41's advert. Night 2: the same three answer what you did. The writing is as built. Decisions 1 to 3 change three things.
+
+### The wordings
+
+| Night | Person | Plain | Kind |
+|---|---|---|---|
+| 1 | Jodie | Keep it to the facts | Use Jodie's own words |
+| 1 | Irene | Just fix the suet | Rewrite it for one |
+| 1 | Box 41 | Print it as he sent it | Make it sound like him |
+| 2 | Jodie | Stick to the facts, or a short thank you | Let Jodie ask, or print all of her joy |
+| 2 | Irene | Print the plain recipe | Add an invitation |
+| 2 | Box 41 | Keep it careful, or a polite reply | Say it plainly, or a brave reply |
+
+The picture is Jodie's on both nights.
+
+### Change 1: Pickle on night 1
+
+Today any picture brings Pickle home. Under the picture rule a picture does what the kind wording does, and the top of the page does the rest.
+
+| Jodie's story on night 1 | Pickle | Morning line |
+|---|---|---|
+| Left out | Ignored | As built |
+| Top of the page, kind wording | Home | New: A bus driver read Jodie's words at 1 a.m. and looked under the bench. Pickle is home. |
+| Top of the page, plain with a picture | Home | As built: A bus driver saw your picture at 1 a.m. and looked under the bench. Pickle is home. |
+| Second story, kind wording | Lead | As built |
+| Second story, plain with a picture | Lead | As built |
+| Top of the page, plain, no picture | Lead | As built |
+| Second story, plain, no picture | Missing | As built |
+
+Two things differ from the code. A picture in the second slot no longer brings him home. Jodie's own words at the top now do, with no picture.
+
+On night 2 the outcomes already follow the rule. The only change is that when you use the kind wording and also draw, the morning shows the kind line (the sheds), not the picture line (the depot canteen).
+
+### Change 2: warmth
+
+`GameState.warmth` and `add_warmth` go. `GameState` holds one standing for each of the three. Irene's call loses its `add_warmth` line.
+
+### Change 3: Irene's call
+
+The existing call is about night 1's recipe. It stays after night 1 and its cue becomes `irene_night_1`.
+
+### Reading night 2 into night 3
+
+Night 3 reads night 2's morning like this.
 
 | Night 2 morning line | Standing into night 3 |
 |---|---|
@@ -76,8 +121,6 @@ Night 1: Jodie's lost dog, Irene's suet, Box 41's advert. Night 2: the same thre
 | Box 41 did not write again | Box 41 quiet |
 
 The woman who answers Box 41 is the same woman on every path: Joyce, of Harbour Street.
-
-Irene's existing phone call (cue `irene_night_3`) is about night 1's recipe and belongs after night 1. See decision 3.
 
 ## Night 3: Saturday 17 December 1994
 
@@ -268,7 +311,7 @@ SO ARE WE, UNTIL THE SPRING.
 
 ### Phone call: Irene, the morning after night 3
 
-She rings if her story ran and she is not quiet afterwards. Proposed cue: `irene_night_3`, once the existing one is renamed.
+She rings if her story ran and she is not quiet afterwards. Cue: `irene_night_3`.
 
 ```text
 (she was close)
@@ -294,6 +337,8 @@ Maureen is not in. Her note is on the keyboard:
 > Not in. Christmas. Four came, I've binned the double glazing one. Quality Street in the bottom drawer. Leave the purple ones.
 
 ### Phone call: Maureen, before the desk
+
+Cue: `maureen_night_4`.
 
 ```text
 Maureen: It's me. I'm not there. You'll have noticed.
@@ -828,7 +873,7 @@ HARBOUR STREET. THAT IS ALL WE KNOW.
 
 ### Phone call: Irene, the morning after night 6
 
-She rings if Pauline's letter ran and Irene started the night close or civil. If she started quiet, the answerphone message in the morning is her reply.
+She rings if Pauline's letter ran and Irene started the night close or civil. If she started quiet, the answerphone message in the morning is her reply. Cue: `irene_night_6`.
 
 ```text
 (she was close)
@@ -864,7 +909,7 @@ Head office always sends its closing notice.
 
 ### Maureen, handing over for the last time
 
-In person, not on the phone.
+In person, not on the phone. Cue: `maureen_night_7`.
 
 ```text
 (at least one of the three wrote)
@@ -1049,15 +1094,21 @@ Three lines first, one each for Jodie, Irene and Box 41, from the tables above. 
 
 5. At one o'clock it became two o'clock. The hour in between is the one you would have worked.
 
-## Decisions needed
+## Decisions
 
-The first three are the ones you named. The rest came up while writing.
+### Decided, 14 December 2026
 
-1. **Drawing.** Now: if Jodie's story is on the page, drawing anything brings Pickle home, so there is never a reason not to. Proposed: one person a night has a use for a picture, a picture does the same job as the kind wording and no more, and on night 5 it annoys head office. This needs a prompt line above the box in night mode, which the page does not have today. Nights 1 and 2 would need retuning to match, because there a picture beats both wordings. The alternative is to let the picture stay a pure extra with no effect after night 2.
+None of these is in the code yet.
 
-2. **Warmth.** Recorded by Irene's call, never read. Proposed: drop the 0 to 5 number and use the three standings as the warmth. It decides what each person sends and what arrives on the last night. Phone calls then change nothing and are there to be listened to. The alternative is to let a kind answer in a call lift a standing by one step, which makes the calls matter but adds a second way to earn the same thing.
+1. **Drawing.** One person a night has a use for a picture. A picture does the same job as the kind wording and no more, and on night 5 it annoys head office. The rule holds from night 1. To build: a prompt line above the box in night mode, the night 1 change set out under "Nights 1 and 2", and the kind line taking precedence over the picture line on night 2.
 
-3. **Irene's cue.** `irene_night_3` plays after night 1 and its lines are about night 1's recipe. Proposed: rename it `irene_night_1` and leave it where it is. The new call written above takes the `irene_night_3` name. Night 6 gets `irene_night_6`, and Maureen gets `maureen_night_4` and `maureen_night_7`.
+2. **Warmth.** The three standings replace the 0 to 5 number. They decide what each person sends and what arrives on the last night. Phone calls change nothing and are there to be listened to. To build: a standing for each person in `GameState` in place of `warmth`, and `add_warmth` taken out of Irene's call.
+
+3. **Irene's cue.** The existing call is renamed `irene_night_1` and stays after night 1. The new cues are `irene_night_3`, `maureen_night_4`, `irene_night_6` and `maureen_night_7`. To build: the rename in `dialogue/irene.dialogue`, `scripts/night.gd` and `scripts/main.gd`.
+
+### Still open
+
+The numbers are kept from the first draft.
 
 4. **Order.** You choose which story is top, but after night 1 it only matters once here: head office on night 5. One option is to make Christmas Eve the night it counts, with the top story treated as kind whatever the wording. I left it out to keep the rules few. Say if you want it.
 
@@ -1071,7 +1122,7 @@ The first three are the ones you named. The rest came up while writing.
 
 9. **Night 3 reads night 2 directly.** Box 41's civil message has two versions, depending on whether Joyce has written yet. From night 4 only the standing counts. That is why the civil messages from night 4 on never say whether she has.
 
-10. **Nights 1 and 2.** They still stand as you wrote them. Two things in them now pull against the rest: the 3 oz of suet in night 1's correction (I have taken "serves four" to be 6 oz flour and 3 oz suet from night 4 on), and night 2 ending on "Start again from night 1". Do you want nights 1 and 2 rewritten to match, with Pauline, Joyce and the driver seeded earlier?
+10. **Nights 1 and 2.** Apart from the night 1 change above, the writing stands as you wrote it. Two things in them now pull against the rest: the 3 oz of suet in night 1's correction (I have taken "serves four" to be 6 oz flour and 3 oz suet from night 4 on), and night 2 ending on "Start again from night 1". Do you want nights 1 and 2 rewritten to match, with Pauline, Joyce and the driver seeded earlier?
 
 11. **Message length.** The longest new messages run to about 280 characters, twice the length of the ones on nights 1 and 2. They will make the cards on the desk taller. They need a look on a phone before they are trusted.
 
