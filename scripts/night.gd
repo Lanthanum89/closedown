@@ -136,7 +136,8 @@ func _compose() -> void:
 	var stories: Array = []
 	for choice: Array in _picks:
 		stories.append(_wording(choice[0], choice[1]))
-	var date: String = "SAT 12 DEC 23:58" if _night == 1 else "SUN 13 DEC 23:57"
+	# The weekend of 10 and 11 December 1994.
+	var date: String = "SAT 10 DEC 23:58" if _night == 1 else "SUN 11 DEC 23:57"
 	page.set_stories(stories, date)
 	page.finished.connect(_morning)
 
