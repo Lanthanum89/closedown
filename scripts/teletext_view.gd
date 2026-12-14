@@ -69,7 +69,7 @@ func reset() -> void:
 	_mosaic.resize(COLS * 2 * ROWS * 3)
 	_mosaic.fill(-1)
 	_history.clear()
-	write(0, 0, "P388  NORTHLIGHT TEXT   SAT 12 DEC 23:58", 7)
+	write(0, 0, "P388  NORTHLIGHT TEXT   SAT 10 DEC 23:58", 7)
 	write(2, 2, "LOST: SMALL BROWN DOG, ANSWERS TO", 7)
 	write(2, 3, "PICKLE. LAST SEEN BY THE BUS DEPOT.", 7)
 	write(2, 4, "RING 41 7706 AFTER SIX.", 6)
