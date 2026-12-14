@@ -2,7 +2,7 @@
 
 Draft, 14 December 2026. Ending B, "the page comes back to you", over seven nights.
 
-- Nights 1 and 2 are as built in `scripts/night_one.gd` and `scripts/night_two.gd`, apart from the changes that decisions 1 to 3 make to them. Those are set out under "Nights 1 and 2" and are not in the code yet.
+- Nights 1 and 2 are as built in `scripts/night_one.gd` and `scripts/night_two.gd`, with the changes that decisions 1 to 3 make to them. Those are set out under "Nights 1 and 2" and are in the code.
 - Nights 3 to 7 are new. None of it is in the game yet.
 - Every page story below is a title plus two lines, 38 characters at most, in the characters the page can draw. They were checked by script, not by eye.
 - Names I have made up are provisional: Pauline, Joyce, Malcolm, D. Tranter, the number 6, Harbour Street's library.
@@ -74,7 +74,7 @@ The picture is Jodie's on both nights.
 
 ### Change 1: Pickle on night 1
 
-Today any picture brings Pickle home. Under the picture rule a picture does what the kind wording does, and the top of the page does the rest.
+In the first build any picture brought Pickle home. Under the picture rule a picture does what the kind wording does, and the top of the page does the rest.
 
 | Jodie's story on night 1 | Pickle | Morning line |
 |---|---|---|
@@ -86,7 +86,7 @@ Today any picture brings Pickle home. Under the picture rule a picture does what
 | Top of the page, plain, no picture | Lead | As built |
 | Second story, plain, no picture | Missing | As built |
 
-Two things differ from the code. A picture in the second slot no longer brings him home. Jodie's own words at the top now do, with no picture.
+Two things changed from the first build. A picture in the second slot no longer brings him home. Jodie's own words at the top now do, with no picture.
 
 On night 2 the outcomes already follow the rule. The only change is that when you use the kind wording and also draw, the morning shows the kind line (the sheds), not the picture line (the depot canteen).
 
@@ -1098,13 +1098,13 @@ Three lines first, one each for Jodie, Irene and Box 41, from the tables above. 
 
 ### Decided, 14 December 2026
 
-None of these is in the code yet.
+All three are in the code for nights 1 and 2.
 
-1. **Drawing.** One person a night has a use for a picture. A picture does the same job as the kind wording and no more, and on night 5 it annoys head office. The rule holds from night 1. To build: a prompt line above the box in night mode, the night 1 change set out under "Nights 1 and 2", and the kind line taking precedence over the picture line on night 2.
+1. **Drawing.** One person a night has a use for a picture. A picture does the same job as the kind wording and no more, and on night 5 it annoys head office. The rule holds from night 1. Built: a prompt line above the box in night mode, the night 1 change set out under "Nights 1 and 2", and the kind line taking precedence over the picture line on night 2.
 
-2. **Warmth.** The three standings replace the 0 to 5 number. They decide what each person sends and what arrives on the last night. Phone calls change nothing and are there to be listened to. To build: a standing for each person in `GameState` in place of `warmth`, and `add_warmth` taken out of Irene's call.
+2. **Warmth.** The three standings replace the 0 to 5 number. They decide what each person sends and what arrives on the last night. Phone calls change nothing and are there to be listened to. Built: a standing for each person in `GameState` in place of `warmth`, and `add_warmth` taken out of Irene's call.
 
-3. **Irene's cue.** The existing call is renamed `irene_night_1` and stays after night 1. The new cues are `irene_night_3`, `maureen_night_4`, `irene_night_6` and `maureen_night_7`. To build: the rename in `dialogue/irene.dialogue`, `scripts/night.gd` and `scripts/main.gd`.
+3. **Irene's cue.** The existing call is renamed `irene_night_1` and stays after night 1. The new cues are `irene_night_3`, `maureen_night_4`, `irene_night_6` and `maureen_night_7`. Built: the rename in `dialogue/irene.dialogue`, `scripts/night.gd` and `scripts/main.gd`.
 
 ### Still open
 
