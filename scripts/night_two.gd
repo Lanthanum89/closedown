@@ -21,8 +21,8 @@ static func _dog(state: String) -> Dictionary:
 		return {"id": "dog", "from": "Fax from Jodie, with a paw print",
 			"message": "PICKLE IS HOME! A bus man found him. Can you say thank you to him on the telly? He would not tell me his name.",
 			"wordings": [
-				_option("plain", "A short thank you", "PICKLE IS HOME", "JODIE THANKS THE BUS DRIVER WHO", "FOUND HIM. GOOD BOY, PICKLE."),
-				_option("jodie", "Print all of her joy", "TO THE BUS MAN WITH NO NAME", "YOU ARE THE BEST ONE ON THE BUSES.", "LOVE FROM JODIE AND PICKLE."),
+				_option("plain", "A short thank you", "PICKLE IS HOME", "Jodie thanks the bus driver who", "found him. Good boy, Pickle."),
+				_option("jodie", "Print all of her joy", "TO THE BUS MAN WITH NO NAME", "You are the best one on the buses.", "Love from Jodie and Pickle."),
 			]}
 	var messages: Dictionary = {
 		"lead": "I looked by the canal and he was not there. A man said he saw him again. Please can Pickle go on the telly one more time?",
@@ -31,8 +31,8 @@ static func _dog(state: String) -> Dictionary:
 	}
 	return {"id": "dog", "from": "Fax from Jodie, age 9", "message": messages[state],
 		"wordings": [
-			_option("plain", "Stick to the facts", "STILL MISSING: PICKLE", "SMALL, BROWN, ONE WHITE FOOT.", "RING 41 7706 AT ANY HOUR."),
-			_option("jodie", "Let Jodie ask", "PICKLE HAS BEEN OUT TWO NIGHTS", "HE HAS ONE WHITE FOOT. PLEASE LOOK", "IN YOUR SHED. RING JODIE 41 7706."),
+			_option("plain", "Stick to the facts", "STILL MISSING: PICKLE", "Small, brown, one white foot.", "Ring 41 7706 at any hour."),
+			_option("jodie", "Let Jodie ask", "PICKLE HAS BEEN OUT TWO NIGHTS", "He has one white foot. Please look", "in your shed. Ring Jodie 41 7706."),
 		]}
 
 
@@ -44,8 +44,8 @@ static func _recipe(yesterday: String) -> Dictionary:
 		message = "You fixed the suet. Good. I made it for four out of habit and there's three portions sat in my fridge looking at me."
 	return {"id": "recipe", "from": "Answerphone: Irene, 3 a.m.", "message": message,
 		"wordings": [
-			_option("method", "Print the plain recipe", "DUMPLINGS, SERVES TWO", "4 OZ FLOUR, 2 OZ SUET, PINCH SALT.", "SIMMER 20 MINUTES. DO NOT PEEK."),
-			_option("invite", "Add an invitation", "MADE TOO MANY DUMPLINGS?", "KNOCK NEXT DOOR. SOMEBODY THERE", "MAY BE EATING OUT OF A TIN."),
+			_option("method", "Print the plain recipe", "DUMPLINGS, SERVES TWO", "4 oz flour, 2 oz suet, pinch salt.", "Simmer 20 minutes. Do not peek."),
+			_option("invite", "Add an invitation", "MADE TOO MANY DUMPLINGS?", "Knock next door. Somebody there", "may be eating out of a tin."),
 		]}
 
 
@@ -56,13 +56,13 @@ static func _box41(yesterday: String) -> Dictionary:
 	elif yesterday == "same":
 		message = "No replies, as usual. I don't own a car, if I'm honest. I sold it in June. Could you take that bit out?"
 	var options: Array[Dictionary] = [
-		_option("careful", "Keep it careful", "BOX 41", "GENT, 50S, NO CAR AFTER ALL,", "STILL SEEKS LIVELY LADY."),
-		_option("open", "Say it plainly", "BOX 41", "I SOLD THE CAR. I LIKE WALKING.", "WOULD YOU LIKE TO COME?"),
+		_option("careful", "Keep it careful", "BOX 41", "Gent, 50s, no car after all,", "still seeks lively lady."),
+		_option("open", "Say it plainly", "BOX 41", "I sold the car. I like walking.", "Would you like to come?"),
 	]
 	if yesterday == "true":
 		options = [
-			_option("careful", "A polite reply", "BOX 41 REPLIES", "THANK YOU FOR YOUR LETTER.", "I ENJOY CROSSWORDS ALSO."),
-			_option("open", "A brave reply", "BOX 41 TO THE CROSSWORD LADY", "7 ACROSS HAS BEATEN ME ALL WEEK.", "TEA ON SATURDAY?"),
+			_option("careful", "A polite reply", "BOX 41 REPLIES", "Thank you for your letter.", "I enjoy crosswords also."),
+			_option("open", "A brave reply", "BOX 41 TO THE CROSSWORD LADY", "7 across has beaten me all week.", "Tea on Saturday?"),
 		]
 	return {"id": "box41", "from": "Letter: Box 41", "message": message, "wordings": options}
 

@@ -31,3 +31,7 @@ One hard-coded page to test composing with finger, S Pen and mouse.
 - **Phone** plays a test call from Irene (`dialogue/irene.dialogue`), using [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) 4.2.0.
 
 Open `project.godot` in Godot 4.7.2 and press F5.
+
+## Licence
+
+MIT, see `LICENSE`. Two parts have their own terms: [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) in `addons/dialogue_manager` (MIT, see its `LICENSE`) and the Bedstead font in `fonts` (public domain, see `fonts/README.md`).
