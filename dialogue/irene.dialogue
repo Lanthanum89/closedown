@@ -8,3 +8,17 @@ else
 - Promise to fix it
 	Irene: Don't promise. Just fix it.
 => END
+
+~ irene_night_3
+if GameState.was("irene") == "close"
+	Irene: Spoons. I have weighed everything I ever cooked, and now it's on the television in spoons.
+elif GameState.was("irene") == "civil"
+	Irene: I see I'm a notice now.
+else
+	Irene: You picked up. I wasn't sure you would.
+- Ask why she always rings at three
+	Irene: That's when he got in. Forty years of nights at the docks. I'd have the kettle on at five to.
+	Irene: You're on nights. Somebody'll be doing the same for you. Or they won't. I'm not prying.
+- Tell her the page closes in the spring
+	Irene: I know. It was in the Gazette. I'll have you corrected by then.
+=> END
