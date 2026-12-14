@@ -162,7 +162,7 @@ func _check_prompt() -> void:
 	var prompt: String = NIGHT_ONE.PICTURE_PROMPT
 	check(prompt.length() <= WIDTH, "the picture prompt is longer than %d" % WIDTH)
 	for character: String in prompt.to_upper():
-		if character != " " and not PAGE.FONT.has(character):
+		if character != " " and not PAGE.FONT.has_char(character.unicode_at(0)):
 			check(false, "the picture prompt has no teletext character for '%s'" % character)
 	check(NIGHT_ONE.picture_prompt([["dog", "short"], ["recipe", "fix"]]) == prompt, "the prompt shows when Jodie's story is on the page")
 	check(NIGHT_ONE.picture_prompt([["recipe", "fix"], ["box41", "same"]]) == "", "no prompt when Jodie's story is left out")
@@ -176,6 +176,6 @@ func _check_page(faxes: Array, what: String) -> void:
 			check(wording.lines.size() == 2, "%s: needs exactly two lines" % where)
 			for text: String in [wording.title] + wording.lines:
 				check(text.length() <= WIDTH, "%s: '%s' is longer than %d" % [where, text, WIDTH])
-				for character: String in text.to_upper():
-					if character != " " and not PAGE.FONT.has(character):
+				for character: String in text:
+					if character != " " and not PAGE.FONT.has_char(character.unicode_at(0)):
 						check(false, "%s: '%s' has no teletext character for '%s'" % [where, text, character])

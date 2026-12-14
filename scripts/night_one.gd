@@ -11,8 +11,8 @@ const FAXES: Array[Dictionary] = [
 		"from": "Fax from Jodie, age 9",
 		"message": "PLEASE can you put my dog on the telly. He is called Pickle. He is small and brown and he is scared of buses. He went by the bus depot.",
 		"wordings": [
-			{"id": "short", "label": "Keep it to the facts", "title": "LOST DOG", "lines": ["SMALL, BROWN, ANSWERS TO PICKLE.", "SEEN AT BUS DEPOT. RING 41 7706."]},
-			{"id": "jodie", "label": "Use Jodie's own words", "title": "HAVE YOU SEEN PICKLE?", "lines": ["HE IS SMALL AND SCARED OF BUSES.", "PLEASE RING JODIE ON 41 7706."]},
+			{"id": "short", "label": "Keep it to the facts", "title": "LOST DOG", "lines": ["Small, brown, answers to Pickle.", "Seen at bus depot. Ring 41 7706."]},
+			{"id": "jodie", "label": "Use Jodie's own words", "title": "HAVE YOU SEEN PICKLE?", "lines": ["He is small and scared of buses.", "Please ring Jodie on 41 7706."]},
 		],
 	},
 	{
@@ -20,8 +20,8 @@ const FAXES: Array[Dictionary] = [
 		"from": "Answerphone: Irene, 3 a.m.",
 		"message": "Your dumpling recipe is wrong, it wants less suet. And it says serves four. Who has four at the table? Some of us haven't.",
 		"wordings": [
-			{"id": "fix", "label": "Just fix the suet", "title": "DUMPLINGS: A CORRECTION", "lines": ["FOR 4 OZ SUET PLEASE READ 3 OZ.", "OUR APOLOGIES. SERVES FOUR."]},
-			{"id": "one", "label": "Rewrite it for one", "title": "DUMPLINGS FOR ONE", "lines": ["2 OZ FLOUR, 1 OZ SUET, PINCH SALT.", "BECAUSE SOME SUPPERS ARE FOR ONE."]},
+			{"id": "fix", "label": "Just fix the suet", "title": "DUMPLINGS: A CORRECTION", "lines": ["For 4 oz suet please read 3 oz.", "Our apologies. Serves four."]},
+			{"id": "one", "label": "Rewrite it for one", "title": "DUMPLINGS FOR ONE", "lines": ["2 oz flour, 1 oz suet, pinch salt.", "Because some suppers are for one."]},
 		],
 	},
 	{
@@ -29,8 +29,8 @@ const FAXES: Array[Dictionary] = [
 		"from": "Letter: Box 41, lonely hearts",
 		"message": "Same advert as last month, please. 'Fun loving gent, 50s, own car, seeks lively lady.' I don't suppose anyone reads these.",
 		"wordings": [
-			{"id": "same", "label": "Print it as he sent it", "title": "BOX 41", "lines": ["FUN LOVING GENT, 50S, OWN CAR,", "SEEKS LIVELY LADY."]},
-			{"id": "true", "label": "Make it sound like him", "title": "BOX 41", "lines": ["QUIET MAN, 50S. GOOD AT CROSSWORDS.", "WOULD LIKE SOMEONE TO TELL."]},
+			{"id": "same", "label": "Print it as he sent it", "title": "BOX 41", "lines": ["Fun loving gent, 50s, own car,", "seeks lively lady."]},
+			{"id": "true", "label": "Make it sound like him", "title": "BOX 41", "lines": ["Quiet man, 50s. Good at crosswords.", "Would like someone to tell."]},
 		],
 	},
 ]
