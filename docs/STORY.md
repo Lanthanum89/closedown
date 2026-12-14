@@ -49,8 +49,9 @@ One person a night has a use for a picture. If their story is on the page with t
 
 On night 4 the regular with the lowest standing does not write. If two are level, Box 41 rests before Irene, and Irene before Jodie. The clock on the page runs a minute earlier each night, then stops at 23:59.
 
-### Three small flags
+### Four small flags
 
+- `joyce_wrote`: Joyce has written to Box 41 by the end of night 2. Night 3 reads it when Box 41 is civil.
 - `driver_thanked`: Pickle came home after night 1 and Jodie's thank you ran on night 2.
 - `driver_ran`: the driver's notice was on the page on night 4.
 - `notice_ran`: head office's notice was on the page on night 5.
@@ -113,10 +114,10 @@ Night 3 reads night 2's morning like this.
 | Irene cooked for two | Irene civil |
 | Irene rang once and put the phone down | Irene civil |
 | Irene has unplugged the answerphone | Irene quiet |
-| The answer to 7 across, followed by the word "Yes" | Box 41 close |
-| "I never wanted a car. I wanted the company." | Box 41 close |
-| The crossword lady wrote back politely | Box 41 civil, she has written |
-| His reply never ran | Box 41 civil, she has written |
+| The answer to 7 across, followed by the word "Yes" | Box 41 close, `joyce_wrote` |
+| "I never wanted a car. I wanted the company." | Box 41 close, `joyce_wrote` |
+| The crossword lady wrote back politely | Box 41 civil, she has written, `joyce_wrote` |
+| His reply never ran | Box 41 civil, she has written, `joyce_wrote` |
 | No replies. The car was the only interesting thing about him | Box 41 civil, no replies |
 | Box 41 did not write again | Box 41 quiet |
 
@@ -1106,7 +1107,7 @@ Three lines first, one each for Jodie, Irene and Box 41, from the tables above. 
 
 ### Decided, 14 December 2026
 
-Decisions 1 to 3 are in the code for nights 1 and 2. Decisions 5 to 8 are not built yet.
+Decisions 1 to 3 are in the code for nights 1 and 2, and so is decision 9's flag. Decisions 5 to 8 are not built yet.
 
 1. **Drawing.** One person a night has a use for a picture. A picture does the same job as the kind wording and no more, and on night 5 it annoys head office. The rule holds from night 1. Built: a prompt line above the box in night mode, the night 1 change set out under "Nights 1 and 2", and the kind line taking precedence over the picture line on night 2.
 
@@ -1120,15 +1121,15 @@ Decisions 1 to 3 are in the code for nights 1 and 2. Decisions 5 to 8 are not bu
 
 7. **Night 7.** All three habits break: the picture is Jodie's whole contribution, a page can carry one story, and the footer is a choice. To build: each night says how many story slots it has, one or two, who the picture belongs to, separately from the slots, and whether the footer is chosen. `night.gd` reads those in place of assuming exactly two picks. Night 7 is built last.
 
-8. **The test.** Each night is tested on its own: all 27 combinations of standing, every set of flags that night reads, every pick and wording, with and without a picture. A reachability check makes sure every standing a night expects can come out of the night before. A few whole playthroughs run end to end, for example all kind, all plain and all left out. "Exactly three lines of news" is loosened for night 7 only. Night 3 reading night 2 directly (decision 9) does not fit this, so 9 is settled before night 3 is built.
+8. **The test.** Each night is tested on its own: all 27 combinations of standing, every set of flags that night reads, every pick and wording, with and without a picture. A reachability check makes sure every standing a night expects can come out of the night before. A few whole playthroughs run end to end, for example all kind, all plain and all left out. "Exactly three lines of news" is loosened for night 7 only. Decision 9 keeps night 3 inside this.
+
+9. **Night 3 reads only standings and flags.** Box 41's civil message on night 3 has two versions, depending on whether Joyce has written yet. A fourth flag, `joyce_wrote`, carries that from night 2, so night 3 never reads night 2's picks. From night 4 only the standing counts, which is why the civil messages from night 4 on never say whether she has. Built: `NightTwo.joyce_wrote()`, set as a flag after night 2's morning in `scripts/night.gd`.
 
 ### Still open
 
 The numbers are kept from the first draft.
 
 4. **Order.** You choose which story is top, but after night 1 it only matters once here: head office on night 5. One option is to make Christmas Eve the night it counts, with the top story treated as kind whatever the wording. I left it out to keep the rules few. Say if you want it.
-
-9. **Night 3 reads night 2 directly.** Box 41's civil message has two versions, depending on whether Joyce has written yet. From night 4 only the standing counts. That is why the civil messages from night 4 on never say whether she has.
 
 10. **Nights 1 and 2.** Apart from the night 1 change above, the writing stands as you wrote it. Two things in them now pull against the rest: the 3 oz of suet in night 1's correction (I have taken "serves four" to be 6 oz flour and 3 oz suet from night 4 on), and night 2 ending on "Start again from night 1". Do you want nights 1 and 2 rewritten to match, with Pauline, Joyce and the driver seeded earlier?
 

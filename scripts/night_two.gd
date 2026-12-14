@@ -174,3 +174,9 @@ static func standings(picks: Array, drew: bool, before: Array, drew_before: bool
 ## True if Pickle came home after night 1 and Jodie's thank you ran on night 2.
 static func driver_thanked(picks: Array, drew: bool, before: Array, drew_before: bool) -> bool:
 	return outcomes(picks, drew, before, drew_before)["jodie"] == "thanked"
+
+
+## True if Joyce has written to Box 41 by the end of night 2. Night 3 reads this
+## instead of night 2's picks.
+static func joyce_wrote(picks: Array, drew: bool, before: Array, drew_before: bool) -> bool:
+	return outcomes(picks, drew, before, drew_before)["box41"] in ["yes", "company", "polite", "lapsed"]

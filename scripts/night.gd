@@ -162,6 +162,7 @@ func _morning(drew: bool) -> void:
 	if _night == 2:
 		GameState.standing = NightTwo.standings(_picks, drew, _first_picks, _first_drew)
 		GameState.flags["driver_thanked"] = NightTwo.driver_thanked(_picks, drew, _first_picks, _first_drew)
+		GameState.flags["joyce_wrote"] = NightTwo.joyce_wrote(_picks, drew, _first_picks, _first_drew)
 		_text(column, "THE SECOND MORNING", 16, Color.YELLOW)
 		for item: String in NightTwo.morning(_picks, drew, _first_picks, _first_drew):
 			_text(column, item)

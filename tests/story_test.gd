@@ -14,6 +14,7 @@ const STANDINGS: Array[String] = ["close", "civil", "quiet"]
 var failures := 0
 var mornings := 0
 var endings_seen: Dictionary = {}  # "person/ending" for every way night 2 was seen to end
+var civil_box41_seen: Dictionary = {}  # joyce_wrote values seen when Box 41 ends night 2 civil
 
 
 func _initialize() -> void:
@@ -36,7 +37,10 @@ func _initialize() -> void:
 					var ended: Dictionary = NIGHT_TWO.outcomes(two, drew_two, one, drew)
 					for person: String in ended:
 						endings_seen["%s/%s" % [person, ended[person]]] = true
+					_check_joyce(two, drew_two, one, drew, night_two)
 	_check_endings()
+	for wrote: bool in [false, true]:
+		check(civil_box41_seen.has(wrote), "Box 41 can end night 2 civil with joyce_wrote=%s" % wrote)
 	check(first_nights == 48, "there are 48 possible first nights")
 	print("%d first nights, %d mornings checked" % [first_nights, mornings])
 	print("FAILURES: %d" % failures)
@@ -140,6 +144,17 @@ func _check_picture_rule() -> void:
 	check(not NIGHT_TWO.driver_thanked([["recipe", "method"], ["box41", "open"]], false, found, false),
 		"the driver is not thanked when the thank you is left out")
 	check(not NIGHT_TWO.driver_thanked(kind, false, before, false), "the driver is not thanked if he did not find Pickle")
+
+
+## Joyce has written by the end of night 2 if Box 41's kind wording ran on either night:
+## she answers "Make it sound like him" on night 1 and "Say it plainly" or "A brave reply"
+## on night 2. Night 3's civil Box 41 needs both answers to be possible.
+func _check_joyce(two: Array, drew_two: bool, one: Array, drew: bool, what: String) -> void:
+	var expected: bool = NIGHT_ONE.wording_chosen(one, "box41") == "true" or NIGHT_ONE.wording_chosen(two, "box41") == "open"
+	var got: bool = NIGHT_TWO.joyce_wrote(two, drew_two, one, drew)
+	check(got == expected, "%s: joyce_wrote should be %s, got %s" % [what, expected, got])
+	if NIGHT_TWO.standings(two, drew_two, one, drew)["box41"] == "civil":
+		civil_box41_seen[got] = true
 
 
 ## The line above the picture box fits, can be drawn, and only shows for Jodie's story.
