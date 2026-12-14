@@ -336,6 +336,14 @@ Maureen is not in. Her note is on the keyboard:
 
 > Not in. Christmas. Four came, I've binned the double glazing one. Quality Street in the bottom drawer. Leave the purple ones.
 
+Her note ends with whoever is resting (decision 6):
+
+| Resting | Last line of the note |
+|---|---|
+| Jodie | Nothing from the little girl this year. |
+| Irene | Nothing from your 3 a.m. lady this year. |
+| Box 41 | Nothing for Box 41 this year. |
+
 ### Phone call: Maureen, before the desk
 
 Cue: `maureen_night_4`.
@@ -1098,7 +1106,7 @@ Three lines first, one each for Jodie, Irene and Box 41, from the tables above. 
 
 ### Decided, 14 December 2026
 
-All three are in the code for nights 1 and 2.
+Decisions 1 to 3 are in the code for nights 1 and 2. Decisions 5 to 8 are not built yet.
 
 1. **Drawing.** One person a night has a use for a picture. A picture does the same job as the kind wording and no more, and on night 5 it annoys head office. The rule holds from night 1. Built: a prompt line above the box in night mode, the night 1 change set out under "Nights 1 and 2", and the kind line taking precedence over the picture line on night 2.
 
@@ -1106,19 +1114,19 @@ All three are in the code for nights 1 and 2.
 
 3. **Irene's cue.** The existing call is renamed `irene_night_1` and stays after night 1. The new cues are `irene_night_3`, `maureen_night_4`, `irene_night_6` and `maureen_night_7`. Built: the rename in `dialogue/irene.dialogue`, `scripts/night.gd` and `scripts/main.gd`.
 
+5. **Quiet people.** You can put something on the page for someone who did not ask: a correction a week late, a note to the caller at 3 a.m., Box 41's old advert. It is the only way back for a quiet person, and the night desk starting to write its own copy is where ending B begins. To build: a quiet person's card on the desk is the letter, slip or answerphone message about them, with two wordings like anyone else's.
+
+6. **The night 4 rota.** The regular with the lowest standing rests. If two are level, Box 41 rests before Irene, and Irene before Jodie. So the player can see who is missing, Maureen's note ends by naming them. To build: the last line of her note, from the table under night 4.
+
+7. **Night 7.** All three habits break: the picture is Jodie's whole contribution, a page can carry one story, and the footer is a choice. To build: each night says how many story slots it has, one or two, who the picture belongs to, separately from the slots, and whether the footer is chosen. `night.gd` reads those in place of assuming exactly two picks. Night 7 is built last.
+
+8. **The test.** Each night is tested on its own: all 27 combinations of standing, every set of flags that night reads, every pick and wording, with and without a picture. A reachability check makes sure every standing a night expects can come out of the night before. A few whole playthroughs run end to end, for example all kind, all plain and all left out. "Exactly three lines of news" is loosened for night 7 only. Night 3 reading night 2 directly (decision 9) does not fit this, so 9 is settled before night 3 is built.
+
 ### Still open
 
 The numbers are kept from the first draft.
 
 4. **Order.** You choose which story is top, but after night 1 it only matters once here: head office on night 5. One option is to make Christmas Eve the night it counts, with the top story treated as kind whatever the wording. I left it out to keep the rules few. Say if you want it.
-
-5. **Quiet people.** I have let you put something on the page for someone who did not ask: the correction a week late, a note to the caller at 3 a.m., Box 41's old advert. It is the only way back for a quiet person. It also means the night desk writes its own copy, which nights 1 and 2 never do.
-
-6. **The night 4 rota.** "The lowest standing rests, Box 41 before Irene before Jodie" is the one rule a player cannot see. The simpler version is a fixed rest. I prefer the rule, because the person you neglected is the one missing on Christmas Eve.
-
-7. **Night 7 breaks three habits.** The picture is one person's whole contribution. A page can carry one story. The footer is a choice. All three need code, and the one-story page breaks the "exactly two picks" rule in `night.gd`.
-
-8. **The test.** Each night reads only the standings and three flags, so each can be tested alone: 27 combinations of standing, every pick, picture or none. Playing all seven nights end to end would be 48 to the power of 7. The last morning has three lines plus the closing lines, so "exactly three lines of news" needs loosening for night 7 only.
 
 9. **Night 3 reads night 2 directly.** Box 41's civil message has two versions, depending on whether Joyce has written yet. From night 4 only the standing counts. That is why the civil messages from night 4 on never say whether she has.
 
