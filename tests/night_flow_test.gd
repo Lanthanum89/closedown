@@ -355,6 +355,7 @@ func _check_keep_drawing() -> void:
 	await _press("Lay out the page")
 	var view: Control = night._screen._page
 	check(await _press("Send\nto air"), "keep drawing: could not send")
+	check(night._screen._status.text == "ON AIR. Page 388 is being broadcast.", "on air with no picture: wrong line, '%s'" % night._screen._status.text)
 	check(_button("Keep\ndrawing") != null, "keep drawing: no Keep drawing on air")
 	check(await _press("Keep\ndrawing"), "keep drawing: could not take the page off air")
 	check(not view.on_air, "keep drawing: the page is still on air")
@@ -362,6 +363,7 @@ func _check_keep_drawing() -> void:
 	check(not _button("Undo").disabled, "keep drawing: Undo should work again")
 	_draw_at(view, view.box_rect().get_center())
 	await _press("Send\nto air")
+	check(night._screen._status.text == "ON AIR. Your picture is going out on page 388.", "on air with one block drawn: wrong line, '%s'" % night._screen._status.text)
 	await _press("See the\nmorning")
 	check(state.first_drew, "keep drawing: the picture drawn after Keep drawing did not count")
 	check(NIGHT_ONE.dog_state(state.first_picks, state.first_drew) == "home", "keep drawing: Pickle should be home")
