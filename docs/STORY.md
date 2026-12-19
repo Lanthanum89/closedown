@@ -1126,14 +1126,17 @@ Decisions 1 to 3 are in the code for nights 1 and 2, and so is decision 9's flag
 
 9. **Night 3 reads only standings and flags.** Box 41's civil message on night 3 has two versions, depending on whether Joyce has written yet. A fourth flag, `joyce_wrote`, carries that from night 2, so night 3 never reads night 2's picks. From night 4 only the standing counts, which is why the civil messages from night 4 on never say whether she has. Built: `NightTwo.joyce_wrote()`, set as a flag after night 2's morning in `scripts/night.gd`.
 
-### Still open
+### Decided, 19 December 2026
 
-The numbers are kept from the first draft.
+Nothing is open now. None of these four changes the code.
 
-4. **Order.** You choose which story is top, but after night 1 it only matters once here: head office on night 5. One option is to make Christmas Eve the night it counts, with the top story treated as kind whatever the wording. I left it out to keep the rules few. Say if you want it.
+4. **Order.** No new rule. The top of the page matters on night 1, and after that only for head office on night 5. Christmas Eve stays as written. If the top slot should matter more that night, it is better said in Maureen's note than hidden in a rule.
 
-10. **Nights 1 and 2.** Apart from the night 1 change above, the writing stands as you wrote it. Two things in them now pull against the rest: the 3 oz of suet in night 1's correction (I have taken "serves four" to be 6 oz flour and 3 oz suet from night 4 on), and night 2 ending on "Start again from night 1". Do you want nights 1 and 2 rewritten to match, with Pauline, Joyce and the driver seeded earlier?
+10. **Nights 1 and 2.** Not rewritten now. Look again once nights 4 to 7 are built and played through. Pauline, Joyce and the driver are already there without their names: "a woman next door who eats out of tins", "the crossword lady" and "a bus man". "Start again from night 1" at the end of night 2 was only a button, and the night table (pull request 9) replaces it with "Start night 3". The 3 oz of suet in night 1's correction agrees with "serves four" from night 4 on. What does not agree is the scaling: 2 oz flour and 1 oz suet each (night 1 "for one", night 7 "each") would make 8 oz and 4 oz for four, not 6 oz and 3 oz. Left as it is for now, to be looked at with the rewrite.
 
-11. **Message length.** The longest new messages run to about 280 characters, twice the length of the ones on nights 1 and 2. They will make the cards on the desk taller. They need a look on a phone before they are trusted.
+11. **Message length.** The messages stay as written. The longest is 278 characters (the driver on night 4, when thanked). On 19 December the 274-character letter from Jodie's mum on night 3 fitted on the desk at the smallest game size, 640 by 360, with about 15 pixels to spare. When each night is built, its test lays out every set of cards that can arrive together at 640 by 360 and fails if the button under them goes off the screen. Still to see on the tablet and a phone.
 
-12. **Facts worth a second look.** 14 February 1995 was a Tuesday. 25 March 1995 was a Saturday and the clocks went forward at 1 a.m. on the 26th. Subtitles were on page 888. The weekdays were checked by script. The clock change and page 888 are from memory and not checked against a source.
+12. **Facts.** All checked on 19 December 2026.
+    - Every date on the page falls on the weekday given, worked out by script: Saturday 10, Sunday 11, and Saturdays 17, 24 and 31 December 1994; Tuesday 14 February and Saturday 25 March 1995.
+    - British Summer Time began at 1 a.m. GMT on Sunday 26 March 1995, by the Summer Time Order 1994 (SI 1994/2798).
+    - Subtitles were on page 888 by 1995: BBC Two's idents from 1991 to 2001 carried an "888" for subtitles. Before that they were on 170, 270 and 199. No source found gives the year 888 was adopted.
