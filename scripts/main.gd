@@ -14,6 +14,7 @@ var _left: GridContainer
 var _right: VBoxContainer
 var _status: Label
 var _send: Button
+var _back: Button # night mode only: takes the page off air again
 var _editing: Array[Button] = []
 
 
@@ -59,6 +60,10 @@ func _ready() -> void:
 	var orange := _box(Color("c2560c"), Color("ff9d2e"))
 	for state: String in ["normal", "hover", "pressed"]:
 		_send.add_theme_stylebox_override(state, orange)
+	if night_mode:
+		_back = _button(_right, "Keep\ndrawing", _set_air.bind(false))
+		_back.custom_minimum_size.y = 52
+		_back.visible = false
 
 	_status = Label.new()
 	_status.add_theme_font_size_override("font_size", 11)
@@ -93,6 +98,11 @@ func _ring() -> void:
 	phone.start("irene_night_1")
 
 
+## The page as it went to air. See TeletextView.aired().
+func aired() -> Dictionary:
+	return _page.aired()
+
+
 func _toggle_air() -> void:
 	if night_mode and _page.on_air:
 		finished.emit(_page.has_drawing())
@@ -100,15 +110,27 @@ func _toggle_air() -> void:
 	if not night_mode and not _page.on_air and not _page.has_drawing():
 		_say("Draw something first.")
 		return
-	_page.on_air = not _page.on_air
+	_set_air(not _page.on_air)
+
+
+## Until the player moves on to the morning, the page can come off air for more drawing.
+func _set_air(on: bool) -> void:
+	_page.on_air = on
 	for button: Button in _editing:
-		button.disabled = _page.on_air
-		button.modulate.a = 0.3 if _page.on_air else 1.0
+		button.disabled = on
+		button.modulate.a = 0.3 if on else 1.0
 	if night_mode:
-		_send.text = "See the\nmorning"
+		_send.text = "See the\nmorning" if on else "Send\nto air"
+		_back.visible = on
 	else:
-		_send.text = "Keep\ndrawing" if _page.on_air else "Send\nto air"
-	_say("ON AIR. Page 388 is being broadcast." if _page.on_air else HINT)
+		_send.text = "Keep\ndrawing" if on else "Send\nto air"
+	if not on:
+		_say(HINT)
+	elif _page.has_drawing():
+		# Any mark in the box counts as a picture, so say so: a stray tap is easy to miss.
+		_say("ON AIR. Your picture is going out on page 388.")
+	else:
+		_say("ON AIR. Page 388 is being broadcast.")
 
 
 func _say(text: String) -> void:

@@ -19,6 +19,16 @@ Night 3 has its own test. It starts from every combination of standings and chec
 
     godot --headless -s tests/night_three_test.gd
 
+The third test drives the game's own screens through whole runs of nights 1 to 3, the way a player does: it presses the wordings, draws, sends the page, answers Irene's calls to the end, closes and reopens the game to carry on, and checks the save and the pages kept for each night. It also checks that every dialogue cue the game asks for exists:
+
+    godot --headless -s tests/night_flow_test.gd
+
+GitHub runs all three on every push and pull request (`.github/workflows/test.yml`).
+
+## Saving
+
+The run is saved to `user://closedown.save` after each morning, and the opening screen offers "Carry on". The save holds the next night, night 1's picks, the standings, the flags and every page that went to air. A save that cannot be read is renamed to `closedown.save.broken` and a new run starts.
+
 ## Week 1 spike
 
 The drawing test is still there in `main.tscn` (open it and press F6).

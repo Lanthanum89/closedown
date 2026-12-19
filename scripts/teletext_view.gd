@@ -10,6 +10,8 @@ const SUB := Vector2i(6, 5) # one mosaic block inside a cell
 const BOX := Rect2i(2, 8, 36, 13)
 ## The row just above the box, where a night's picture prompt goes.
 const PROMPT_ROW: int = 7
+## The bottom line of the page, saying what is on the other pages.
+const FOOTER: String = "NEXT: RECIPES 389    NOTICES 390"
 
 # The eight teletext colours, in the usual order.
 const PALETTE: Array[Color] = [
@@ -43,6 +45,8 @@ var _mosaic: PackedInt32Array = [] # one colour per sub-block, -1 is empty
 var _last: Vector2 = Vector2.INF
 var _history: Array[PackedInt32Array] = [] # the drawing before each stroke
 var _prompt: String = "" # tonight's line above the box; not broadcast
+var _date: String = ""
+var _stories: Array = []
 
 
 func _init() -> void:
@@ -64,7 +68,7 @@ func reset() -> void:
 	write(2, 3, "PICKLE. LAST SEEN BY THE BUS DEPOT.", 7)
 	write(2, 4, "RING 41 7706 AFTER SIX.", 6)
 	write(2, 6, "DRAW PICKLE IN THE BOX:", 2)
-	write(2, 22, "NEXT: RECIPES 389    NOTICES 390", 6)
+	write(2, 22, FOOTER, 6)
 	queue_redraw()
 
 
@@ -79,6 +83,8 @@ func write(column: int, row: int, text: String, colour_index: int) -> void:
 ## `prompt` is written above the box while the page is being composed.
 func lay_out(stories: Array, date: String, prompt: String = "") -> void:
 	_prompt = prompt
+	_date = date
+	_stories = stories.duplicate(true)
 	_chars.fill(" ")
 	write(0, 0, "P388  NORTHLIGHT TEXT   " + date, 7)
 	for i: int in stories.size():
@@ -86,7 +92,7 @@ func lay_out(stories: Array, date: String, prompt: String = "") -> void:
 		write(2, top, stories[i]["title"], 3 if i == 0 else 6)
 		for line: int in stories[i]["lines"].size():
 			write(2, top + 1 + line, stories[i]["lines"][line], 7)
-	write(2, 22, "NEXT: RECIPES 389    NOTICES 390", 6)
+	write(2, 22, FOOTER, 6)
 	_show_prompt()
 	queue_redraw()
 
@@ -107,6 +113,26 @@ func box_rect() -> Rect2:
 func mosaic_at(point: Vector2) -> int:
 	var sub: Vector2i = Vector2i((point / Vector2(SUB)).floor())
 	return _mosaic[sub.y * COLS * 2 + sub.x]
+
+
+## What went to air, to be kept: the date line, the stories as laid out, the footer
+## and the picture. Not the prompt, which is never broadcast.
+func aired() -> Dictionary:
+	var stories: Array = []
+	for story: Dictionary in _stories:
+		stories.append({"title": story["title"], "lines": story["lines"].duplicate()})
+	return {"date": _date, "stories": stories, "footer": FOOTER, "picture": picture()}
+
+
+## The drawing box as text, one character per mosaic block, row by row:
+## "." for an empty block, or the colour's number in PALETTE.
+func picture() -> String:
+	var text: String = ""
+	for y: int in range(BOX.position.y * 3, BOX.end.y * 3):
+		for x: int in range(BOX.position.x * 2, BOX.end.x * 2):
+			var c: int = _mosaic[y * COLS * 2 + x]
+			text += "." if c < 0 else str(c)
+	return text
 
 
 func has_drawing() -> bool:
