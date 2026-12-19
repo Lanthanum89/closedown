@@ -8,6 +8,17 @@ The game starts here: read three faxes, choose two and how to word them, add a p
 
 The storyline for nights 3 to 7, and the rules the nights share, are in `docs/STORY.md`.
 
+## Screenshots
+
+Night 1, at the game's smallest size of 640 by 360, shown at twice that.
+
+| | |
+|---|---|
+| ![The desk: three faxes, two picked, one left out](docs/screenshots/desk.png) | ![Composing the page: two stories, the picture prompt and a drawing of Pickle](docs/screenshots/compose.png) |
+| The desk. Three came in and there is room for two. | The page, with Pickle drawn in the box. The green prompt comes off when the page goes to air. |
+| ![The next morning: one line for each of the three](docs/screenshots/morning.png) | ![The opening screen with Carry on and Start again](docs/screenshots/opening.png) |
+| The next morning. Irene is ringing. | Opening the game again after a morning. |
+
 ## Test
 
 Plays every choice on nights 1 and 2 and checks that each morning reads in full, that every story fits on the page, that a picture does the same job as the kind wording, and that everyone ends night 2 with a standing:
