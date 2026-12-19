@@ -2,6 +2,16 @@ class_name NightTwo
 extends RefCounted
 ## Night 2: the same three people, answering what you did on night 1. Placeholder text.
 
+## What every night in Nights.TABLE has. See scripts/nights.gd.
+const DATE: String = "SUN 11 DEC 23:57"
+const HEADING: String = "" # night 2 follows straight on, with no handover
+const HANDOVER: String = ""
+const MORNING_TITLE: String = "THE SECOND MORNING"
+const MORNING_NOTE: String = "That's two nights. They know someone's here now."
+const SLOTS: int = 2
+const PICTURE: String = "dog" # the picture is Jodie's
+const FOOTER_CHOICE: bool = false
+
 
 static func _option(id: String, label: String, title: String, first: String, second: String) -> Dictionary:
 	return {"id": id, "label": label, "title": title, "lines": [first, second]}
@@ -180,3 +190,30 @@ static func driver_thanked(picks: Array, drew: bool, before: Array, drew_before:
 ## instead of night 2's picks.
 static func joyce_wrote(picks: Array, drew: bool, before: Array, drew_before: bool) -> bool:
 	return outcomes(picks, drew, before, drew_before)["box41"] in ["yes", "company", "polite", "lapsed"]
+
+
+# The shape every night shares. `state` is GameState. Night 2 alone reads night 1's
+# picks, which GameState keeps for it.
+
+static func desk(state: Node) -> Array[Dictionary]:
+	return faxes(state.first_picks, state.first_drew)
+
+
+static func prompt(picks: Array) -> String:
+	return NightOne.picture_prompt(picks)
+
+
+static func news(picks: Array, drew: bool, state: Node) -> Array[String]:
+	return morning(picks, drew, state.first_picks, state.first_drew)
+
+
+static func settle(picks: Array, drew: bool, state: Node) -> void:
+	var before: Array = state.first_picks
+	var drew_before: bool = state.first_drew
+	state.standing = standings(picks, drew, before, drew_before)
+	state.flags["driver_thanked"] = driver_thanked(picks, drew, before, drew_before)
+	state.flags["joyce_wrote"] = joyce_wrote(picks, drew, before, drew_before)
+
+
+static func cue(_picks: Array, _drew: bool, _state: Node) -> String:
+	return ""

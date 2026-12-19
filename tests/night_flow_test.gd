@@ -11,6 +11,7 @@ const NIGHT_ONE = preload("res://scripts/night_one.gd")
 const NIGHT_TWO = preload("res://scripts/night_two.gd")
 const NIGHT_THREE = preload("res://scripts/night_three.gd")
 const PAGE = preload("res://scripts/teletext_view.gd")
+const NIGHTS = preload("res://scripts/nights.gd")
 const SAVE := "user://night_flow_test.save"
 
 var failures := 0
@@ -28,6 +29,7 @@ func _run() -> void:
 	state = root.get_node("GameState")
 	state.save_path = SAVE
 	_check_cues()
+	_check_table()
 	await _check_whole_runs()
 	await _check_named_run()
 	await _check_carry_on()
@@ -107,14 +109,33 @@ func _check_cues() -> void:
 	for line: String in FileAccess.get_file_as_string("res://dialogue/irene.dialogue").split("\n"):
 		if line.begins_with("~ "):
 			titles[line.trim_prefix("~ ").strip_edges()] = true
+	# Every cue is written in the scripts as a literal like "irene_night_1".
 	var asked: Array[String] = []
-	var pattern := RegEx.create_from_string("(?:_irene\\.bind|\\.start)\\(\"([a-z0-9_]+)\"\\)")
-	for path: String in ["res://scripts/night.gd", "res://scripts/main.gd"]:
-		for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
-			asked.append(found.get_string(1))
-	check(asked.size() >= 2, "expected to find the cues night.gd and main.gd ask for, found %s" % [asked])
+	var pattern := RegEx.create_from_string("\"([a-z]+_night_[0-9]+)\"")
+	for file: String in DirAccess.get_files_at("res://scripts"):
+		if file.ends_with(".gd"):
+			for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string("res://scripts/" + file)):
+				asked.append(found.get_string(1))
+	check(asked.size() >= 2, "expected to find the cues the scripts ask for, found %s" % [asked])
 	for cue: String in asked:
 		check(titles.has(cue), "the game asks for '%s' but irene.dialogue has no such title" % cue)
+
+
+## Every night in the table has the shape night.gd reads, and the nights run from 1
+## with no gaps.
+func _check_table() -> void:
+	var table: Dictionary = NIGHTS.TABLE
+	check(table.keys() == range(1, table.size() + 1), "the nights should be numbered 1 to %d, got %s" % [table.size(), table.keys()])
+	for n: int in table:
+		var script: GDScript = table[n]
+		var constants: Dictionary = script.get_script_constant_map()
+		for name: String in ["DATE", "HEADING", "HANDOVER", "MORNING_TITLE", "MORNING_NOTE", "SLOTS", "PICTURE", "FOOTER_CHOICE"]:
+			check(constants.has(name), "night %d has no %s" % [n, name])
+		check(constants.get("SLOTS") in [1, 2], "night %d: SLOTS should be 1 or 2" % n)
+		check((constants.get("HANDOVER") == "") == (constants.get("HEADING") == ""), "night %d: a handover needs a heading, and only then" % n)
+		var methods: Array = script.get_script_method_list().map(func(m: Dictionary) -> String: return m.name)
+		for name: String in ["desk", "prompt", "news", "settle", "cue"]:
+			check(name in methods, "night %d has no %s()" % [n, name])
 
 
 ## On the desk: press the wordings, lay out the page, draw if asked, send it, see the
