@@ -1,14 +1,16 @@
 extends Control
 ## One playable night: read the faxes, choose two, draw, broadcast, see the morning.
 
+## The last night that is built. A save that has got past it waits for the next one.
+const LAST_NIGHT: int = 3
+
 var _screen: Control
 var _night: int = 1
 var _faxes: Array[Dictionary] = []
-var _first_picks: Array = [] # what happened on night 1
-var _first_drew: bool = false
 var _picks: Array = [] # [fax id, wording id], top of the page first
 var _cards: Dictionary = {}
 var _go: Button
+var _answer: Button # the morning's "Irene is ringing" button
 
 
 func _ready() -> void:
@@ -55,24 +57,52 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 	return button
 
 
+## The opening screen. It reads the save, so a run carries on from its last morning.
 func _intro() -> void:
 	_night = 1
 	_picks = []
-	GameState.flags.clear()
-	GameState.standing.clear()
-	GameState.before.clear()
+	GameState.reset()
+	var loaded: GameState.Loaded = GameState.load_run()
 	var column := _column(440)
 	_text(column, "NORTHLIGHT TEXT, WINTER 1994", 16, Color.YELLOW)
 	_text(column, "The station's text pages close in spring. Until then, the night shift is yours.")
 	_text(column, "Maureen: \"Three came in tonight. There's room for two. Pick who gets on the telly, and how you say it. They'll be watching.\"", 12, Color.CYAN)
-	_button(column, "Read the faxes", _desk)
+	if loaded == GameState.Loaded.BROKEN:
+		# Kept to one side rather than deleted, in case it can be mended.
+		DirAccess.rename_absolute(GameState.save_path, GameState.save_path + ".broken")
+		GameState.reset()
+		_text(column, "The saved game could not be read, so this is a new one.", 11, Color.RED)
+		_button(column, "Read the faxes", _desk)
+	elif loaded == GameState.Loaded.OK:
+		if GameState.night <= LAST_NIGHT:
+			_button(column, "Carry on", _carry_on)
+		_button(column, "Start again", _start_again)
+	else:
+		_button(column, "Read the faxes", _desk)
+
+
+func _start_again() -> void:
+	GameState.reset()
+	GameState.delete_save()
+	_desk()
+
+
+## Picks up at the night after the last saved morning.
+func _carry_on() -> void:
+	match GameState.night:
+		2:
+			_second_night()
+		3:
+			_third_night()
+		_:
+			_desk()
 
 
 func _desk() -> void:
 	if _night == 1:
 		_faxes = NightOne.FAXES
 	elif _night == 2:
-		_faxes = NightTwo.faxes(_first_picks, _first_drew)
+		_faxes = NightTwo.faxes(GameState.first_picks, GameState.first_drew)
 	else:
 		_faxes = NightThree.faxes(GameState.standing, GameState.flags)
 	var column := _column(624)
@@ -172,6 +202,10 @@ func _third_night() -> void:
 
 
 func _morning(drew: bool) -> void:
+	var page: Dictionary = _screen.aired()
+	page["night"] = _night
+	GameState.pages.append(page)
+	GameState.night = _night + 1
 	var column := _column(480)
 	if _night == 3:
 		var standing: Dictionary = GameState.standing.duplicate()
@@ -181,46 +215,62 @@ func _morning(drew: bool) -> void:
 		var rings: bool = NightThree.irene_rings(_picks, drew, standing, GameState.flags)
 		GameState.standing = NightThree.standings(_picks, drew, standing, GameState.flags)
 		GameState.before = standing
+		GameState.save()
 		if rings:
-			_button(column, "Irene is ringing. Answer it", _irene.bind("irene_night_3"))
+			_answer = _button(column, "Irene is ringing. Answer it", _irene.bind("irene_night_3"))
 		_button(column, "Start again from night 1", _intro)
 		return
 
 	if _night == 2:
-		GameState.standing = NightTwo.standings(_picks, drew, _first_picks, _first_drew)
-		GameState.flags["driver_thanked"] = NightTwo.driver_thanked(_picks, drew, _first_picks, _first_drew)
-		GameState.flags["joyce_wrote"] = NightTwo.joyce_wrote(_picks, drew, _first_picks, _first_drew)
+		var first_picks: Array = GameState.first_picks
+		var first_drew: bool = GameState.first_drew
+		GameState.standing = NightTwo.standings(_picks, drew, first_picks, first_drew)
+		GameState.flags["driver_thanked"] = NightTwo.driver_thanked(_picks, drew, first_picks, first_drew)
+		GameState.flags["joyce_wrote"] = NightTwo.joyce_wrote(_picks, drew, first_picks, first_drew)
+		GameState.save()
 		_text(column, "THE SECOND MORNING", 16, Color.YELLOW)
-		for item: String in NightTwo.morning(_picks, drew, _first_picks, _first_drew):
+		for item: String in NightTwo.morning(_picks, drew, first_picks, first_drew):
 			_text(column, item)
 		_text(column, "Maureen: \"That's two nights. They know someone's here now.\"", 12, Color.CYAN)
 		_button(column, "Start night 3", _third_night)
 		_button(column, "Start again from night 1", _intro)
 		return
 
-	_first_picks = _picks.duplicate(true)
-	_first_drew = drew
+	GameState.first_picks = _picks.duplicate(true)
+	GameState.first_drew = drew
 	GameState.flags["recipe_for_one"] = NightOne.wording_chosen(_picks, "recipe") == "one"
+	GameState.save()
 	_text(column, "THE NEXT MORNING", 16, Color.YELLOW)
 	for item: String in NightOne.morning(_picks, drew):
 		_text(column, item)
 	# Her call is about the printed recipe, so she only rings if it ran.
 	if NightOne.wording_chosen(_picks, "recipe") != "":
-		_button(column, "Irene is ringing. Answer it", _irene.bind("irene_night_1"))
+		_answer = _button(column, "Irene is ringing. Answer it", _irene.bind("irene_night_1"))
 	_button(column, "Start night 2", _second_night)
 	_button(column, "Play night 1 again", _intro)
 
 
+## The call takes over the morning until it ends: its button goes, and nothing else
+## on the screen can be pressed, so the screen cannot be freed while the call waits.
 func _irene(cue: String) -> void:
 	if _screen.has_node("Call"):
 		return
+	_answer.hide()
+	var held: Array[Button] = []
+	for button: Node in _screen.find_children("*", "Button", true, false):
+		if not button.disabled:
+			button.disabled = true
+			held.append(button)
 	var phone := preload("res://scripts/phone_call.gd").new(load("res://dialogue/irene.dialogue"))
-	phone.name = "Call"
+	phone.name = "Box"
 	phone.custom_minimum_size.x = 400
 	var centre := CenterContainer.new()
 	centre.name = "Call"
-	phone.name = "Box"
 	centre.add_child(phone)
 	_screen.add_child(centre)
-	phone.tree_exited.connect(centre.queue_free)
+	phone.tree_exited.connect(func() -> void:
+		centre.queue_free()
+		for button: Button in held:
+			if is_instance_valid(button):
+				button.disabled = false)
 	phone.start(cue)

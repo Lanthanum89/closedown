@@ -1,0 +1,40 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          cd "$RUNNER_TEMP"
+          curl -sSLfO $base/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip
+          unzip -q Godot_v$GODOT_VERSION-stable_linux.x86_64.zip
+          sudo mv Godot_v$GODOT_VERSION-stable_linux.x86_64 /usr/local/bin/godot
+
+      # A test script that fails to parse can still exit 0, so each test must also
+      # print "FAILURES: 0".
+      - name: Test
+        run: |
+          godot --headless --import
+          status=0
+          for test in tests/*_test.gd; do
+            echo "::group::$test"
+            output=$(godot --headless -s "$test" 2>&1) || status=1
+            echo "$output"
+            echo "::endgroup::"
+            if ! grep -qx "FAILURES: 0" <<< "$output"; then
+              echo "::error::$test did not print FAILURES: 0"
+              status=1
+            fi
+          done
+          exit $status
