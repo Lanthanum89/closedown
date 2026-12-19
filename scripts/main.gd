@@ -124,7 +124,13 @@ func _set_air(on: bool) -> void:
 		_back.visible = on
 	else:
 		_send.text = "Keep\ndrawing" if on else "Send\nto air"
-	_say("ON AIR. Page 388 is being broadcast." if on else HINT)
+	if not on:
+		_say(HINT)
+	elif _page.has_drawing():
+		# Any mark in the box counts as a picture, so say so: a stray tap is easy to miss.
+		_say("ON AIR. Your picture is going out on page 388.")
+	else:
+		_say("ON AIR. Page 388 is being broadcast.")
 
 
 func _say(text: String) -> void:
