@@ -4,7 +4,13 @@ extends RefCounted
 ## It reads only GameState's standings and flags, never what happened on night 2.
 ## The writing is from docs/STORY.md.
 
+## What every night in Nights.TABLE has. See scripts/nights.gd.
 const DATE: String = "SAT 17 DEC 23:56"
+const HEADING: String = "SATURDAY 17 DECEMBER 1994"
+const MORNING_TITLE: String = "THE THIRD MORNING"
+const MORNING_NOTE: String = ""
+const SLOTS: int = 2
+const FOOTER_CHOICE: bool = false
 const HANDOVER: String = "A week, and the fax hasn't cooled down. Same three. They've worked out there's somebody on the other end. I'd not have told them."
 ## Tonight the picture is Irene's.
 const PICTURE: String = "irene"
@@ -196,3 +202,28 @@ static func standings(picks: Array, drew: bool, standing: Dictionary, flags: Dic
 ## Irene rings the morning after if her story ran and she is not quiet afterwards.
 static func irene_rings(picks: Array, drew: bool, standing: Dictionary, flags: Dictionary) -> bool:
 	return NightOne.wording_chosen(picks, "irene") != "" and standings(picks, drew, standing, flags)["irene"] != "quiet"
+
+
+# The shape every night shares. `state` is GameState.
+
+static func desk(state: Node) -> Array[Dictionary]:
+	return faxes(state.standing, state.flags)
+
+
+static func prompt(picks: Array) -> String:
+	return picture_prompt(picks)
+
+
+static func news(picks: Array, drew: bool, state: Node) -> Array[String]:
+	return morning(picks, drew, state.standing, state.flags)
+
+
+## Keeps the standings from before tonight, for Irene's call.
+static func settle(picks: Array, drew: bool, state: Node) -> void:
+	var was: Dictionary = state.standing.duplicate()
+	state.standing = standings(picks, drew, was, state.flags)
+	state.before = was
+
+
+static func cue(picks: Array, drew: bool, state: Node) -> String:
+	return "irene_night_3" if irene_rings(picks, drew, state.standing, state.flags) else ""

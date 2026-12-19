@@ -2,6 +2,16 @@ class_name NightOne
 extends RefCounted
 ## Night 1: the writing and the consequences. All of it is placeholder text.
 
+## What every night in Nights.TABLE has. See scripts/nights.gd.
+const DATE: String = "SAT 10 DEC 23:58"
+const HEADING: String = "" # night 1 starts from the opening screen, with no handover
+const HANDOVER: String = ""
+const MORNING_TITLE: String = "THE NEXT MORNING"
+const MORNING_NOTE: String = ""
+const SLOTS: int = 2
+const PICTURE: String = "dog" # the picture is Jodie's
+const FOOTER_CHOICE: bool = false
+
 ## The line above the picture box when Jodie's story is on the page.
 const PICTURE_PROMPT: String = "DRAW PICKLE IN THE BOX:"
 
@@ -98,3 +108,29 @@ static func morning(picks: Array, drew: bool) -> Array[String]:
 	else:
 		news.append("No replies for Box 41. He says he expected that.")
 	return news
+
+
+# The shape every night shares. `state` is GameState.
+
+static func desk(_state: Node) -> Array[Dictionary]:
+	return FAXES
+
+
+static func prompt(picks: Array) -> String:
+	return picture_prompt(picks)
+
+
+static func news(picks: Array, drew: bool, _state: Node) -> Array[String]:
+	return morning(picks, drew)
+
+
+## Night 2 reads night 1's picks, and Irene's call reads how the recipe went.
+static func settle(picks: Array, drew: bool, state: Node) -> void:
+	state.first_picks = picks.duplicate(true)
+	state.first_drew = drew
+	state.flags["recipe_for_one"] = wording_chosen(picks, "recipe") == "one"
+
+
+## Her call is about the printed recipe, so she only rings if it ran.
+static func cue(picks: Array, _drew: bool, _state: Node) -> String:
+	return "irene_night_1" if wording_chosen(picks, "recipe") != "" else ""
